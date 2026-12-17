@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>Alexandra | Web Designer</title>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg: #140811;
+  --surface: #22101a;
+  --card: rgba(255, 255, 255, 0.03);
+  --card-hover: rgba(255, 255, 255, 0.06);
+  --text: #fff0f5;
+  --muted: #a68a96;
+  --pink: #ff5c9a;
+  --soft-pink: #ffc0d3;
+  --deep-pink: #d92b6b;
+  --border: rgba(255, 192, 211, 0.12);
+  --border-hover: rgba(255, 92, 154, 0.3);
+}
+body.light {
+  --bg: #fcf5f7;
+  --surface: #ffffff;
+  --card: rgba(255, 255, 255, 0.7);
+  --card-hover: rgba(255, 255, 255, 0.95);
+  --text: #2b121c;
+  --muted: #7a5b66;
+  --border: rgba(217, 43, 107, 0.12);
+  --border-hover: rgba(217, 43, 107, 0.3);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Montserrat', sans-serif;
+  overflow-x: hidden;
+  transition: background 0.5s ease, color 0.5s ease;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button, a { font: inherit; outline: none; }
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; color: inherit; border: none; background: none; }
+::selection { background: var(--pink); color: #fff; }
+
+/* --- ГЛОБАЛЬНЫЕ ЭФФЕКТЫ --- */
+.fx-particle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  will-change: transform, opacity;
+  user-select: none;
+}
+@keyframes fxFloatUp {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--fx-dx, 0px)), calc(-50% + var(--fx-dy, -140px))) scale(1.1) rotate(var(--fx-rot, 25deg)); }
+}
+@keyframes fxSparkOut {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--fx-dx, 0px)), calc(-50% + var(--fx-dy, 0px))) scale(0); }
+}
+@keyframes fxPulseHeart {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+  30% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+  100% { opacity: 0; transform: translate(-50%, calc(-50% - 90px)) scale(0.8); }
+}
+.fx-heart { animation: fxPulseHeart 1.1s ease-out forwards; }
+.fx-star { animation: fxSparkOut 0.9s ease-out forwards; }
+.fx-confetti { animation: fxFloatUp 1.4s ease-out forwards; }
+
+/* Сердечки фон */
+.hearts-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.heart {
+  position: absolute; bottom: -50px; width: 16px; height: 16px;
+  background: var(--pink); opacity: 0.1;
+  transform: rotate(-45deg); animation: floatUp linear infinite;
+}
+.heart::before, .heart::after { content: ''; position: absolute; width: 16px; height: 16px; background: var(--pink); border-radius: 50%; }
+.heart::before { top: -8px; left: 0; }
+.heart::after { top: 0; left: 8px; }
+@keyframes floatUp {
+  0% { transform: translateY(0) rotate(-45deg) scale(0.6); opacity: 0; }
+  10% { opacity: 0.15; }
+  90% { opacity: 0.15; }
+  100% { transform: translateY(-110vh) rotate(-45deg) scale(1.2); opacity: 0; }
+}
+
+.bg-blobs { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.bg-blobs div { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.15; animation: blobFloat 25s infinite ease-in-out alternate; }
+.bg-blobs .b1 { width: 600px; height: 600px; background: var(--pink); top: -10%; left: -10%; }
+.bg-blobs .b2 { width: 500px; height: 500px; background: var(--soft-pink); bottom: -20%; right: -10%; animation-delay: -5s; }
+.bg-blobs .b3 { width: 400px; height: 400px; background: var(--deep-pink); top: 40%; left: 50%; animation-delay: -10s; }
+@keyframes blobFloat { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(40px, -40px) scale(1.15); } }
+
+.progress {
+  position: fixed; top: 0; left: 0; height: 3px; width: 0;
+  background: linear-gradient(90deg, var(--soft-pink), var(--pink), var(--deep-pink));
+  z-index: 999; box-shadow: 0 0 15px var(--pink); transition: width 0.1s;
+}
+
+header {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 20px 8%;
+  background: color-mix(in srgb, var(--bg) 75%, transparent);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  transition: transform 0.35s ease, background 0.5s;
+}
+header.hide { transform: translateY(-100%); }
+.logo { font: 700 34px 'Cormorant Garamond', serif; letter-spacing: -1px; transition: transform 0.3s; }
+.logo:hover { transform: scale(1.05); }
+.logo span { color: var(--pink); }
+
+nav { display: flex; gap: 8px; flex-wrap: wrap; }
+nav a {
+  color: var(--muted); font-size: 14px; font-weight: 500; transition: all 0.3s;
+  padding: 10px 18px; border-radius: 30px; border: 1px solid transparent;
+}
+nav a:hover, nav a.active {
+  color: var(--text); background: var(--card);
+  border-color: var(--border); box-shadow: 0 4px 15px rgba(255, 92, 154, 0.1);
+}
+
+.header-actions { display: flex; gap: 12px; align-items: center; }
+.icon-btn {
+  width: 44px; height: 44px; border: 1px solid var(--border); background: var(--card);
+  border-radius: 50%; font-size: 18px; transition: all 0.3s;
+  display: flex; align-items: center; justify-content: center;
+}
+.icon-btn:hover { background: var(--pink); color: #fff; border-color: var(--pink); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 92, 154, 0.3); }
+.lang-btn { width: auto; padding: 0 18px; border-radius: 30px; font-weight: 600; font-size: 13px; letter-spacing: 1px; }
+
+.menu-btn { display: none; flex-direction: column; gap: 6px; justify-content: center; align-items: center; }
+.burger-line { width: 24px; height: 2px; background: var(--text); border-radius: 2px; transition: all 0.3s ease; }
+.menu-btn.open .burger-line:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+.menu-btn.open .burger-line:nth-child(2) { opacity: 0; }
+.menu-btn.open .burger-line:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+.page { display: none; animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+section { padding: 110px 8%; position: relative; }
+
+.hero { min-height: 700px; display: grid; grid-template-columns: 1.1fr 0.9fr; align-items: center; gap: 50px; }
+.eyebrow { color: var(--pink); letter-spacing: 4px; font-size: 11px; font-weight: 700; margin-bottom: 20px; text-transform: uppercase; }
+.status {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 10px 18px; border: 1px solid var(--border); border-radius: 40px;
+  color: var(--muted); font-size: 12px; margin-bottom: 30px; background: var(--card);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+.status i { width: 8px; height: 8px; border-radius: 50%; background: var(--pink); animation: pulse 2s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.3); } }
+
+h1, h2, h3 { font-family: 'Cormorant Garamond', serif; font-weight: 600; }
+.hero h1 { font-size: clamp(60px, 8vw, 110px); line-height: 1.05; letter-spacing: -2px; }
+.gradient {
+  background: linear-gradient(135deg, var(--soft-pink), var(--pink), var(--deep-pink));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-style: italic;
+}
+.hero h2 { font-size: clamp(24px, 3vw, 38px); margin-top: 20px; font-weight: 400; font-style: italic; color: var(--muted); line-height: 1.4; }
+.description { color: var(--muted); line-height: 1.9; max-width: 500px; margin-top: 25px; font-size: 16px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 35px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; padding: 16px 28px; border-radius: 30px;
+  font-size: 14px; font-weight: 600; transition: all 0.3s; border: 1px solid var(--border); background: var(--card);
+}
+.btn.primary { background: var(--pink); color: #fff; border-color: var(--pink); box-shadow: 0 8px 25px rgba(255, 92, 154, 0.3); }
+.btn.primary:hover { box-shadow: 0 12px 35px rgba(255, 92, 154, 0.5); transform: translateY(-3px); }
+.btn:hover { transform: translateY(-3px); background: var(--card-hover); }
+
+.socials { display: flex; gap: 25px; margin-top: 45px; font-size: 13px; color: var(--muted); font-weight: 500; }
+.socials a { position: relative; transition: color 0.3s; }
+.socials a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: var(--pink); transition: width 0.3s; }
+.socials a:hover { color: var(--pink); }
+.socials a:hover::after { width: 100%; }
+
+.visual { min-height: 500px; display: grid; place-items: center; position: relative; }
+.orbit { position: absolute; border: 1px solid var(--border); border-radius: 50%; animation: rotate 40s linear infinite; }
+.orbit.one { width: 360px; height: 360px; border-top-color: var(--pink); border-width: 2px; }
+.orbit.two { width: 480px; height: 480px; animation-direction: reverse; border-right-color: var(--soft-pink); }
+.planet { position: absolute; top: 20px; right: 15%; color: var(--pink); font-size: 40px; animation: float 5s infinite ease-in-out; }
+.chip { position: absolute; z-index: 3; padding: 14px 20px; border: 1px solid var(--border); background: var(--surface); border-radius: 16px; font-size: 13px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); animation: float 5s infinite ease-in-out; backdrop-filter: blur(15px); font-weight: 600; }
+.chip.a { top: 20px; left: 0; color: var(--pink); }
+.chip.b { right: -20px; top: 45%; animation-delay: -1.5s; color: var(--soft-pink); }
+.chip.c { bottom: 20px; left: -10px; animation-delay: -3s; color: var(--deep-pink); }
+
+.stars span { position: absolute; color: var(--pink); animation: twinkle 2.5s infinite alternate; font-size: 18px; }
+.stars span:nth-child(1) { top: 15%; left: 8%; }
+.stars span:nth-child(2) { top: 35%; right: 5%; color: var(--soft-pink); }
+.stars span:nth-child(3) { bottom: 20%; left: 45%; }
+.stars span:nth-child(4) { bottom: 10%; right: 8%; color: var(--deep-pink); }
+
+.marquee { overflow: hidden; padding: 25px 0; background: var(--pink); color: #fff; transform: rotate(-1.5deg) scale(1.02); box-shadow: 0 10px 30px rgba(255, 92, 154, 0.2); }
+.marquee div { width: max-content; display: flex; gap: 40px; font: 700 15px 'Montserrat', sans-serif; letter-spacing: 4px; animation: marquee 30s linear infinite; }
+.marquee:hover div { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+.heading { margin-bottom: 55px; }
+.heading h2, .contact h2 { font-size: clamp(38px, 5vw, 60px); letter-spacing: -1px; }
+.heading p:last-child { color: var(--muted); margin-top: 15px; font-size: 16px; }
+
+.glass {
+  background: var(--card); border: 1px solid var(--border); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-radius: 28px; box-shadow: 0 15px 50px rgba(0, 0, 0, 0.08); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.glass:hover { border-color: var(--border-hover); box-shadow: 0 25px 80px rgba(255, 92, 154, 0.12); transform: translateY(-5px); }
+
+.skills-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.skill { padding: 30px; }
+.skill-icon { font-size: 32px; }
+.skill h3 { margin-top: 25px; font-size: 24px; }
+.skill p { color: var(--muted); font-size: 14px; margin-top: 10px; min-height: 40px; line-height: 1.6; }
+.bar { height: 6px; background: var(--border); border-radius: 10px; margin-top: 25px; overflow: hidden; }
+.bar span { display: block; height: 100%; width: var(--level); background: linear-gradient(90deg, var(--soft-pink), var(--pink)); animation: grow 1.5s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes grow { from { transform: scaleX(0); transform-origin: left; } to { transform: scaleX(1); transform-origin: left; } }
+
+.about-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 25px; }
+.about-card { padding: 45px; }
+.about-card h3 { font-size: 32px; margin: 15px 0; }
+.about-card p { color: var(--muted); line-height: 1.9; margin-top: 15px; font-size: 16px; }
+.about-icon { color: var(--pink); font-size: 40px; }
+.stats { display: grid; gap: 20px; }
+.stat { display: flex; align-items: center; gap: 25px; padding: 25px 30px; color: var(--muted); font-size: 15px; font-weight: 500; }
+.stat strong { font: 700 42px 'Cormorant Garamond', serif; min-width: 90px; color: var(--pink); }
+
+.tech-cloud { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; }
+.tech-cloud span { padding: 14px 24px; border: 1px solid var(--border); border-radius: 40px; background: var(--card); color: var(--muted); transition: all 0.3s; font-weight: 500; font-size: 15px; }
+.tech-cloud span:hover { color: var(--text); border-color: var(--pink); transform: translateY(-5px) scale(1.05); background: rgba(255, 92, 154, 0.1); box-shadow: 0 10px 25px rgba(255, 92, 154, 0.15); }
+
+.contact { text-align: center; }
+.contact-card { padding: 80px 30px; }
+.contact-card p:not(.eyebrow) { color: var(--muted); margin: 25px 0 35px; font-size: 17px; }
+
+footer { padding: 40px 8%; display: flex; justify-content: space-between; align-items: center; gap: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+
+.projects-hero { text-align: center; padding-top: 130px; padding-bottom: 60px; }
+.projects-hero h1 { font-size: clamp(55px, 8vw, 95px); letter-spacing: -2px; }
+.projects-hero p:last-child { color: var(--muted); margin-top: 20px; font-size: 16px; }
+.filters { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-bottom: 50px; }
+.filter { padding: 12px 24px; border: 1px solid var(--border); background: var(--card); border-radius: 40px; color: var(--muted); transition: all 0.3s; font-weight: 500; font-size: 14px; }
+.filter.active, .filter:hover { background: var(--pink); color: #fff; border-color: var(--pink); box-shadow: 0 5px 15px rgba(255, 92, 154, 0.3); transform: translateY(-2px); }
+.projects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; }
+.project { overflow: hidden; position: relative; }
+.project.hidden { display: none; }
+.art { height: 280px; position: relative; overflow: hidden; }
+.art img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+.project:hover .art img { transform: scale(1.08); }
+.art-label { position: absolute; bottom: 20px; left: 20px; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: 2px; background: rgba(217, 43, 107, 0.9); padding: 8px 14px; border-radius: 30px; backdrop-filter: blur(8px); z-index: 2; }
+.project-info { padding: 30px; }
+.project-type { color: var(--pink); font-size: 11px; letter-spacing: 2px; font-weight: 700; }
+.project-info h3 { font-size: 28px; margin-top: 12px; }
+.project-info p { color: var(--muted); font-size: 15px; line-height: 1.7; margin: 12px 0 25px; }
+.details { color: var(--pink); font-weight: 600; font-size: 14px; transition: all 0.3s; display: inline-flex; align-items: center; gap: 5px; }
+.details:hover { transform: translateX(8px); }
+
+.services-hero { text-align: center; padding-top: 130px; padding-bottom: 40px; }
+.services-hero h1 { font-size: clamp(55px, 8vw, 95px); letter-spacing: -2px; }
+.services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
+.service-card { padding: 45px 35px; position: relative; overflow: hidden; }
+.service-icon { font-size: 45px; margin-bottom: 25px; display: inline-block; transition: transform 0.4s; }
+.service-card:hover .service-icon { transform: scale(1.2) rotate(-8deg); }
+.service-card h3 { font-size: 26px; margin-bottom: 15px; }
+.service-card p { color: var(--muted); font-size: 15px; line-height: 1.8; margin-bottom: 25px; }
+.service-price { font: 700 22px 'Montserrat', sans-serif; color: var(--pink); animation: pricePulse 2.4s ease-in-out infinite; }
+@keyframes pricePulse { 0%,100% { opacity: 1; } 50% { opacity: 0.7; text-shadow: 0 0 12px var(--pink); } }
+
+.reviews-slider {
+  display: flex; gap: 25px; overflow-x: auto; scroll-snap-type: x mandatory;
+  padding-bottom: 25px; scrollbar-width: thin; scrollbar-color: var(--pink) var(--border);
+  -webkit-overflow-scrolling: touch;
+}
+.review-card { flex: 0 0 100%; scroll-snap-align: center; padding: 45px; position: relative; }
+.review-card::before {
+  content: '“'; position: absolute; top: 15px; left: 25px; font-size: 90px;
+  color: var(--pink); opacity: 0.15; font-family: 'Cormorant Garamond', serif; line-height: 1;
+}
+.review-text { font-size: 19px; line-height: 1.7; font-style: italic; color: var(--text); margin-bottom: 25px; }
+.review-author { font-size: 15px; color: var(--pink); font-weight: 600; }
+@media (min-width: 768px) { .review-card { flex: 0 0 calc(50% - 12.5px); } }
+
+.back-top {
+  position: fixed; right: 30px; bottom: 30px; width: 55px; height: 55px;
+  border: 1px solid var(--border); background: var(--surface); border-radius: 50%;
+  font-size: 24px; opacity: 0; pointer-events: none; transition: all 0.3s;
+  z-index: 90; color: var(--text); display: grid; place-items: center;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+}
+.back-top.show { opacity: 1; pointer-events: auto; }
+.back-top:hover { background: var(--pink); color: #fff; border-color: var(--pink); transform: translateY(-5px); }
+.back-top svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.back-top circle { fill: none; stroke: var(--pink); stroke-width: 2; stroke-dasharray: 150; stroke-dashoffset: 150; transition: stroke-dashoffset 0.1s; }
+
+.tg-fab {
+  position: fixed; left: 30px; bottom: 30px; z-index: 95; width: 60px; height: 60px;
+  border-radius: 50%; display: grid; place-items: center; background: var(--pink); color: #fff;
+  box-shadow: 0 15px 35px rgba(255, 92, 154, 0.4); animation: tgPulse 2.5s ease-in-out infinite; transition: transform 0.3s;
+}
+.tg-fab:hover { transform: scale(1.1) rotate(10deg); }
+@keyframes tgPulse { 0%, 100% { box-shadow: 0 15px 35px rgba(255, 92, 154, 0.3); } 50% { box-shadow: 0 15px 50px rgba(255, 92, 154, 0.7); } }
+
+.hero-photo-wrap {
+  position: relative; z-index: 2; width: min(100%, 480px); margin: auto; padding: 12px;
+  border: 1px solid var(--border); border-radius: 32px; background: var(--card);
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.3); transform: rotate(2deg); animation: float 7s ease-in-out infinite;
+}
+.hero-photo { display: block; width: 100%; aspect-ratio: 1.22; object-fit: cover; border-radius: 24px; }
+.photo-caption { display: flex; justify-content: space-between; gap: 15px; padding: 18px 10px 10px; color: var(--muted); font-size: 11px; letter-spacing: 1.5px; font-weight: 500; }
+
+.photo-gallery { padding-top: 40px !important; }
+.photo-gallery-grid { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 20px; }
+.photo-tile { position: relative; overflow: hidden; border: 1px solid var(--border); border-radius: 24px; min-height: 230px; background: var(--surface); }
+.photo-tile img { width: 100%; height: 100%; min-height: 230px; display: block; transition: transform 0.8s; object-fit: cover; }
+.photo-tile:hover img { transform: scale(1.08); }
+.photo-tile span { position: absolute; left: 20px; bottom: 20px; padding: 10px 16px; border-radius: 30px; background: rgba(217, 43, 107, 0.9); color: #fff; font-size: 12px; font-weight: 600; backdrop-filter: blur(10px); z-index: 2; }
+.about-photo { min-height: 280px; overflow: hidden; border-radius: 24px; margin-top: 25px; border: 1px solid var(--border); }
+.about-photo img { width: 100%; height: 100%; min-height: 280px; object-fit: cover; display: block; }
+
+@keyframes float { 0%, 100% { transform: translateY(0) rotate(2deg); } 50% { transform: translateY(-18px) rotate(2deg); } }
+@keyframes rotate { to { transform: rotate(360deg); } }
+@keyframes twinkle { from { opacity: 0.2; transform: scale(0.8); } to { opacity: 1; transform: scale(1.3); } }
+
+dialog {
+  border: 1px solid var(--border); border-radius: 24px; padding: 40px;
+  background: var(--surface); color: var(--text); max-width: 500px; width: 90%;
+  box-shadow: 0 30px 100px rgba(0,0,0,0.5);
+}
+dialog::backdrop { background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); }
+dialog h2 { font-size: 32px; margin-bottom: 15px; }
+dialog p { color: var(--muted); line-height: 1.7; }
+.dialog-close {
+  position: absolute; top: 15px; right: 20px; font-size: 28px;
+  color: var(--muted); transition: color 0.3s;
+}
+.dialog-close:hover { color: var(--pink); }
+
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1); }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* Форма отзыва */
+.review-form-wrap {
+  margin-top: 50px; max-width: 700px; margin-left: auto; margin-right: auto;
+  padding: 40px 30px; border: 1px solid var(--border); border-radius: 28px;
+  background: var(--card); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.08);
+}
+.review-form-wrap h3 { font-family: 'Cormorant Garamond', serif; font-size: 32px; text-align: center; margin-bottom: 8px; }
+.review-form-wrap .form-hint { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+#contact-form { display: flex; flex-direction: column; gap: 14px; }
+#contact-form input,
+#contact-form textarea {
+  width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px;
+  background: var(--surface); color: var(--text); font-family: 'Montserrat', sans-serif;
+  font-size: 16px; transition: border-color 0.3s, box-shadow 0.3s;
+}
+#contact-form input::placeholder,
+#contact-form textarea::placeholder { color: var(--muted); }
+#contact-form input:focus,
+#contact-form textarea:focus { outline: none; border-color: var(--pink); box-shadow: 0 0 0 3px rgba(255, 92, 154, 0.15); }
+#contact-form textarea { min-height: 120px; resize: vertical; }
+#contact-form button[type="submit"] {
+  align-self: center; margin-top: 8px; padding: 16px 44px; border-radius: 40px;
+  border: none; background: var(--pink); color: #fff; font-weight: 600; font-size: 15px;
+  cursor: pointer; transition: all 0.3s; box-shadow: 0 8px 25px rgba(255, 92, 154, 0.35);
+}
+#contact-form button[type="submit"]:hover { transform: translateY(-3px); box-shadow: 0 12px 35px rgba(255, 92, 154, 0.55); }
+#contact-form button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+#form-status { text-align: center; font-size: 14px; font-weight: 500; min-height: 20px; }
+#form-status.success { color: #10b981; }
+#form-status.error { color: #ef4444; }
+
+/* Design Lab */
+.designlab-page { padding-top: 130px; text-align: center; }
+.designlab-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; max-width: 1100px; margin: 0 auto 40px; }
+.designlab-card {
+  position: relative; border-radius: 22px; overflow: hidden;
+  border: 1px solid var(--border); background: var(--surface);
+  min-height: 220px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 26px 18px;
+  transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer; isolation: isolate;
+}
+.designlab-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 30% 20%, rgba(255,92,154,0.25), transparent 60%);
+  opacity: 0; transition: opacity 0.5s; z-index: -1;
+}
+.designlab-card:hover { transform: translateY(-8px) scale(1.02); border-color: var(--border-hover); box-shadow: 0 30px 70px rgba(255, 92, 154, 0.18); }
+.designlab-card:hover::before { opacity: 1; }
+.designlab-card .dl-icon { font-size: 44px; margin-bottom: 14px; filter: drop-shadow(0 0 12px rgba(255,92,154,0.5)); transition: transform 0.4s; }
+.designlab-card:hover .dl-icon { transform: scale(1.15) rotate(-6deg); }
+.designlab-card h3 { font-size: 21px; color: var(--text); margin-bottom: 6px; }
+.designlab-card p { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+
+.designlab-builder {
+  max-width: 900px; margin: 0 auto 40px; padding: 30px 26px;
+  border-radius: 28px; border: 1px solid var(--border);
+  background: var(--card); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15); text-align: left;
+}
+.builder-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+.builder-head h3 { font-size: 22px; color: var(--text); }
+.builder-head span { font-size: 11px; letter-spacing: 2px; color: var(--pink); font-weight: 700; text-transform: uppercase; }
+.builder-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+.builder-controls { display: flex; flex-direction: column; gap: 16px; }
+.builder-row { display: flex; flex-direction: column; gap: 6px; }
+.builder-row label { font-size: 11px; letter-spacing: 1.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; display: flex; justify-content: space-between; }
+.builder-row label b { color: var(--pink); font-weight: 700; }
+.builder-row input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 5px; border-radius: 10px;
+  background: linear-gradient(90deg, var(--pink), var(--soft-pink)); outline: none; cursor: pointer;
+}
+.builder-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--text); border: 2px solid var(--pink); box-shadow: 0 0 10px var(--pink); cursor: grab;
+}
+.builder-row input[type="range"]::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%; background: var(--text);
+  border: 2px solid var(--pink); box-shadow: 0 0 10px var(--pink); cursor: grab;
+}
+.palette-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.palette-dot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; transition: all 0.25s; }
+.palette-dot:hover { transform: scale(1.15); }
+.palette-dot.active { border-color: var(--text); box-shadow: 0 0 0 3px var(--pink), 0 0 12px var(--pink); transform: scale(1.1); }
+
+.builder-preview {
+  position: relative; border-radius: 20px; padding: 26px;
+  background: var(--surface); border: 1px solid var(--border);
+  display: flex; flex-direction: column; justify-content: center;
+  overflow: hidden; min-height: 240px; transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+.builder-preview .bp-glow { position: absolute; inset: 0; background: radial-gradient(circle at 20% 20%, var(--bp-color, #ff5c9a), transparent 55%); opacity: 0.25; transition: all 0.5s; pointer-events: none; }
+.builder-preview h4 { font-family: 'Cormorant Garamond', serif; font-size: var(--bp-size, 32px); color: #fff; line-height: 1.15; margin-bottom: 10px; position: relative; z-index: 1; transition: font-size 0.3s, color 0.3s; }
+.builder-preview p { font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.6; position: relative; z-index: 1; transition: color 0.3s; }
+.builder-preview .bp-pill { display: inline-block; margin-top: 16px; padding: 9px 18px; border-radius: var(--bp-radius, 24px); background: var(--bp-color, #ff5c9a); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 1px; position: relative; z-index: 1; transition: all 0.3s; width: fit-content; box-shadow: var(--bp-shadow, 0 10px 25px rgba(255,92,154,0.4)); }
+
+.builder-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.builder-btn { padding: 11px 20px; border-radius: 40px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 12px; font-weight: 700; letter-spacing: 1px; cursor: pointer; transition: all 0.3s cubic-bezier(0.16,1,0.3,1); display: inline-flex; align-items: center; gap: 6px; }
+.builder-btn:hover { background: var(--pink); color: #fff; border-color: var(--pink); transform: translateY(-2px); box-shadow: 0 10px 22px rgba(255,92,154,0.4); }
+.builder-btn:active { transform: scale(0.96); }
+
+.ref-board { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.ref-tile { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--border); aspect-ratio: 1; background: var(--surface); transition: all 0.4s cubic-bezier(0.16,1,0.3,1); }
+.ref-tile:hover { transform: translateY(-6px) scale(1.03); border-color: var(--border-hover); box-shadow: 0 20px 40px rgba(255,92,154,0.2); }
+.ref-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.7s; }
+.ref-tile:hover img { transform: scale(1.12); }
+.ref-tile span { position: absolute; left: 12px; bottom: 12px; font-size: 9px; letter-spacing: 1.5px; font-weight: 700; color: #fff; background: rgba(20,8,17,0.75); padding: 6px 10px; border-radius: 20px; backdrop-filter: blur(8px); text-transform: uppercase; }
+
+@media (max-width: 950px) {
+  .designlab-grid { grid-template-columns: repeat(2, 1fr); }
+  .ref-board { grid-template-columns: repeat(3, 1fr); }
+  .builder-grid { grid-template-columns: 1fr; }
+}
+
+/* 3D Cube */
+.cube-page { padding-top: 130px; text-align: center; }
+.cube-stage { perspective: 1200px; width: 100%; max-width: 520px; height: 380px; margin: 0 auto 30px; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; position: relative; }
+.cube-stage:active { cursor: grabbing; }
+.cube { position: relative; width: 200px; height: 200px; transform-style: preserve-3d; transform: rotateX(-20deg) rotateY(30deg); will-change: transform; }
+.cube-face { position: absolute; width: 200px; height: 200px; border: 1px solid var(--border-hover); border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; text-align: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: inset 0 0 40px rgba(255, 92, 154, 0.15), 0 0 30px rgba(255, 92, 154, 0.1); background: linear-gradient(145deg, var(--surface), var(--card)); transition: box-shadow 0.3s; }
+.cube-face .face-emoji { font-size: 34px; filter: drop-shadow(0 0 10px var(--pink)); }
+.cube-face .face-text { font: italic 400 15px/1.35 'Cormorant Garamond', serif; color: var(--text); }
+.cube-face .face-tag { font-size: 9px; letter-spacing: 2px; font-weight: 700; color: var(--pink); text-transform: uppercase; }
+.cube-face.front  { transform: translateZ(100px); }
+.cube-face.back   { transform: rotateY(180deg) translateZ(100px); }
+.cube-face.right  { transform: rotateY(90deg) translateZ(100px); }
+.cube-face.left   { transform: rotateY(-90deg) translateZ(100px); }
+.cube-face.top    { transform: rotateX(90deg) translateZ(100px); }
+.cube-face.bottom { transform: rotateX(-90deg) translateZ(100px); }
+.cube-face:nth-child(1) { background: linear-gradient(145deg, #2a0f1c, #3d1526); }
+.cube-face:nth-child(2) { background: linear-gradient(145deg, #1f0a14, #2e1020); }
+.cube-face:nth-child(3) { background: linear-gradient(145deg, #2d0f1f, #4a1a2e); }
+.cube-face:nth-child(4) { background: linear-gradient(145deg, #260c18, #3a1322); }
+.cube-face:nth-child(5) { background: linear-gradient(145deg, #331120, #521d33); }
+.cube-face:nth-child(6) { background: linear-gradient(145deg, #2b0e1b, #421828); }
+body.light .cube-face:nth-child(1) { background: linear-gradient(145deg, #fff, #ffe9f1); }
+body.light .cube-face:nth-child(2) { background: linear-gradient(145deg, #fff5fa, #ffe0ec); }
+body.light .cube-face:nth-child(3) { background: linear-gradient(145deg, #fff, #ffd6e6); }
+body.light .cube-face:nth-child(4) { background: linear-gradient(145deg, #fff5fa, #ffe3ee); }
+body.light .cube-face:nth-child(5) { background: linear-gradient(145deg, #fff, #ffd9e8); }
+body.light .cube-face:nth-child(6) { background: linear-gradient(145deg, #fff5fa, #ffe1ed); }
+.cube-shadow { position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%); width: 180px; height: 24px; background: radial-gradient(ellipse at center, rgba(255, 92, 154, 0.35), transparent 70%); filter: blur(8px); animation: cubeShadowPulse 3s ease-in-out infinite; }
+@keyframes cubeShadowPulse { 0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.7; } 50% { transform: translateX(-50%) scale(1.15); opacity: 0.4; } }
+.cube-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
+.cube-btn { padding: 14px 28px; border-radius: 40px; border: 1.5px solid var(--pink); background: transparent; color: var(--text); font-weight: 600; font-size: 14px; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); display: inline-flex; align-items: center; gap: 8px; }
+.cube-btn:hover { background: var(--pink); color: #fff; transform: translateY(-3px); box-shadow: 0 10px 25px rgba(255, 92, 154, 0.4); }
+.cube-btn:active { transform: scale(0.96); }
+.cube-hint { color: var(--muted); font-size: 13px; margin-top: 18px; line-height: 1.6; }
+.cube-hint strong { color: var(--pink); }
+
+/* BOOTSTRAP LAB */
+.bootstrap-page { padding-top: 120px; text-align: center; }
+.bootstrap-page .heading { margin-bottom: 40px; }
+.bp-indicator {
+  position: sticky; top: 80px; z-index: 50;
+  padding: 10px 16px; margin: 0 auto 24px; max-width: 900px;
+  text-align: center; font-size: 12px; font-weight: 600; letter-spacing: 1px;
+  border-radius: 40px; border: 1px solid var(--border);
+  background: rgba(34, 16, 26, 0.85);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  color: var(--soft-pink);
+}
+.bp-ind-sm, .bp-ind-md, .bp-ind-xl { display: none; }
+@media (max-width: 767.98px) { .bp-ind-sm { display: block; color: #ff8fb8; } }
+@media (min-width: 768px) and (max-width: 1199.98px) { .bp-ind-md { display: block; color: #ffc0d3; } }
+@media (min-width: 1200px) { .bp-ind-xl { display: block; color: var(--pink); } }
+.bp-box {
+  position: relative; border-radius: 22px; padding: 24px;
+  border: 1px solid var(--border);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+  height: 100%; text-align: left; overflow: hidden;
+}
+.bp-box:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 92, 154, 0.35);
+  box-shadow: 0 24px 65px rgba(255, 92, 154, 0.16);
+}
+.bp-main-news {
+  min-height: 360px; color: var(--text);
+  background-size: cover; background-position: center; isolation: isolate;
+  background-attachment: scroll;
+}
+.bp-main-news::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(145deg, rgba(20, 8, 17, 0.86), rgba(217, 43, 107, 0.35));
+  z-index: -1;
+}
+.bp-main-news h3 { font-size: 28px; margin-bottom: 8px; }
+.bp-main-news p { color: rgba(255, 240, 245, 0.88); font-size: 14px; line-height: 1.7; }
+.bp-ad-banner {
+  min-height: 150px; color: #fff; border: none;
+  box-shadow: 0 18px 45px rgba(255, 92, 154, 0.3);
+  display: flex; flex-direction: column; justify-content: center;
+  background-size: cover; background-position: center; isolation: isolate;
+}
+.bp-ad-banner::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255, 92, 154, 0.85), rgba(217, 43, 107, 0.78));
+  z-index: -1;
+}
+.bp-ad-banner h4 { font-size: 24px; margin-bottom: 4px; }
+.bp-ad-banner p { font-size: 13px; opacity: 0.95; margin: 0; line-height: 1.6; }
+.bp-sidebar {
+  min-height: 480px; color: var(--text);
+  background: linear-gradient(160deg, rgba(255, 192, 211, 0.12), rgba(217, 43, 107, 0.16));
+}
+.bp-sidebar-photo {
+  width: 100%; height: 150px; object-fit: cover; border-radius: 16px;
+  margin-bottom: 14px; border: 1px solid var(--border); display: block;
+  transition: transform 0.6s ease;
+}
+.bp-box:hover .bp-sidebar-photo { transform: scale(1.03); }
+.bp-sidebar h4 { font-size: 24px; margin-bottom: 10px; color: var(--soft-pink); }
+.bp-sidebar p { color: rgba(255, 240, 245, 0.78); font-size: 14px; line-height: 1.75; }
+.bp-sidebar-item {
+  padding: 12px 14px; margin-top: 10px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
+  font-size: 13px; color: var(--muted); transition: all 0.3s;
+}
+.bp-sidebar-item:hover {
+  background: rgba(255, 92, 154, 0.14); color: var(--text);
+  border-color: rgba(255, 92, 154, 0.35);
+  transform: translateX(4px);
+}
+.bp-posts-wrapper {
+  margin-top: 20px; padding: 16px; border-radius: 18px;
+  background: rgba(20, 8, 17, 0.55); border: 1px solid var(--border);
+}
+.bp-posts-title {
+  font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--soft-pink); font-weight: 700; margin-bottom: 12px;
+}
+.bp-post-item {
+  min-height: 130px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border);
+  color: var(--text);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  gap: 4px; text-align: center; padding: 14px;
+  font-size: 14px; font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative; overflow: hidden; isolation: isolate;
+}
+.bp-post-item img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; z-index: -2; transition: transform 0.6s ease;
+}
+.bp-post-item::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(20, 8, 17, 0.9) 20%, rgba(20, 8, 17, 0.15));
+  z-index: -1;
+}
+.bp-post-item:hover img { transform: scale(1.12); }
+.bp-post-item:hover {
+  border-color: var(--pink); transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 10px 25px rgba(255, 92, 154, 0.25);
+}
+.bp-post-item small { color: var(--soft-pink); font-weight: 500; font-size: 11px; }
+.bp-hint {
+  font-size: 12px; color: var(--muted); margin-top: 10px; display: block; line-height: 1.6;
+}
+
+/* Адаптив */
+@media(max-width: 900px) {
+  .hero { grid-template-columns: 1fr; text-align: center; padding-top: 80px; gap: 30px; }
+  .description { margin-left: auto; margin-right: auto; }
+  .buttons, .socials { justify-content: center; }
+  .about-grid { grid-template-columns: 1fr; }
+  .skills-grid { grid-template-columns: repeat(2, 1fr); }
+  .services-grid { grid-template-columns: 1fr; }
+  .photo-gallery-grid { grid-template-columns: 1fr 1fr; }
+  .photo-tile:first-child { grid-column: span 2; }
+  .stat { padding: 20px; gap: 18px; }
+  .stat strong { font-size: 34px; min-width: 70px; }
+  nav {
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    position: fixed; inset: 0; z-index: 999;
+    background: color-mix(in srgb, var(--bg) 95%, transparent);
+    backdrop-filter: blur(20px); opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0.4s;
+    gap: 18px; padding: 0;
+  }
+  nav.open { opacity: 1; visibility: visible; }
+  nav a { font-size: 22px; padding: 15px 30px; border-radius: 40px; }
+  .menu-btn { display: flex; position: relative; z-index: 1000; }
+  .menu-btn.open .burger-line { background: var(--text); }
+}
+
+@media(max-width: 650px) {
+  header { padding: 14px 5%; gap: 8px; }
+  section { padding: 70px 6%; }
+  .logo { font-size: 28px; }
+  .icon-btn { width: 40px; height: 40px; font-size: 16px; }
+  .lang-btn { padding: 0 14px; font-size: 12px; }
+  .header-actions { gap: 8px; }
+  .hero { min-height: auto; padding-top: 50px; }
+  .hero h1 { letter-spacing: -1px; font-size: clamp(44px, 12vw, 64px); }
+  .hero h2 { font-size: 20px; }
+  .description { font-size: 15px; }
+  .btn { padding: 14px 22px; font-size: 13px; width: 100%; }
+  .buttons { flex-direction: column; width: 100%; }
+  .socials { gap: 18px; font-size: 12px; flex-wrap: wrap; }
+  .visual { min-height: 380px; }
+  .orbit.one { width: 260px; height: 260px; }
+  .orbit.two { width: 340px; height: 340px; }
+  .planet { font-size: 30px; }
+  .chip { font-size: 10px; padding: 8px 12px; }
+  .chip.a { left: -5px; }
+  .chip.b { right: -5px; }
+  .chip.c { left: -5px; }
+  .hero-photo-wrap { padding: 8px; border-radius: 24px; }
+  .hero-photo { border-radius: 18px; }
+  .heading h2, .contact h2 { font-size: clamp(32px, 8vw, 42px); }
+  .heading { margin-bottom: 35px; }
+  .skills-grid { grid-template-columns: 1fr; }
+  .skill { padding: 24px; }
+  .skill h3 { font-size: 22px; }
+  .about-card { padding: 28px 22px; }
+  .about-card h3 { font-size: 26px; }
+  .about-card p { font-size: 15px; }
+  .stats { gap: 14px; }
+  .stat { padding: 18px; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .stat strong { font-size: 32px; min-width: 0; }
+  .stat span { font-size: 14px; }
+  .projects-hero { padding-top: 80px; padding-bottom: 30px; }
+  .projects-hero h1 { font-size: clamp(42px, 12vw, 60px); }
+  .projects-grid { grid-template-columns: 1fr; gap: 22px; }
+  .art { height: 220px; }
+  .project-info { padding: 22px; }
+  .project-info h3 { font-size: 24px; }
+  .filters { gap: 8px; margin-bottom: 30px; }
+  .filter { padding: 10px 16px; font-size: 13px; }
+  .services-hero { padding-top: 80px; padding-bottom: 20px; }
+  .services-hero h1 { font-size: clamp(42px, 12vw, 60px); }
+  .service-card { padding: 30px 24px; }
+  .service-card h3 { font-size: 22px; }
+  .service-icon { font-size: 38px; margin-bottom: 18px; }
+  .reviews-slider { gap: 16px; padding-bottom: 18px; }
+  .review-card { padding: 28px 22px; }
+  .review-text { font-size: 16px; }
+  .review-card::before { font-size: 70px; top: 5px; left: 15px; }
+  .photo-gallery { padding-top: 20px !important; }
+  .photo-gallery-grid { grid-template-columns: 1fr; gap: 14px; }
+  .photo-tile:first-child { grid-column: auto; }
+  .photo-tile, .photo-tile img { min-height: 200px; }
+  .tech-cloud { gap: 10px; }
+  .tech-cloud span { padding: 11px 18px; font-size: 13px; }
+  .contact-card { padding: 50px 22px; }
+  .contact-card p:not(.eyebrow) { font-size: 15px; }
+  .review-form-wrap { padding: 28px 20px; border-radius: 22px; margin-top: 36px; }
+  .review-form-wrap h3 { font-size: 26px; }
+  #contact-form input, #contact-form textarea { padding: 13px 14px; font-size: 16px; }
+  #contact-form button[type="submit"] { width: 100%; padding: 15px 24px; }
+  footer { flex-direction: column; text-align: center; padding: 30px 6%; font-size: 12px; }
+  footer .socials { margin: 0; justify-content: center; }
+  .tg-fab { left: 16px; bottom: 16px; width: 48px; height: 48px; }
+  .back-top { right: 16px; bottom: 16px; width: 48px; height: 48px; font-size: 20px; }
+  dialog { padding: 30px 22px; }
+  dialog h2 { font-size: 26px; }
+  .cube-page { padding-top: 90px; }
+  .cube-stage { height: 320px; perspective: 1000px; }
+  .cube { width: 150px; height: 150px; }
+  .cube-face { width: 150px; height: 150px; padding: 10px; gap: 6px; border-radius: 14px; }
+  .cube-face.front  { transform: translateZ(75px); }
+  .cube-face.back   { transform: rotateY(180deg) translateZ(75px); }
+  .cube-face.right  { transform: rotateY(90deg) translateZ(75px); }
+  .cube-face.left   { transform: rotateY(-90deg) translateZ(75px); }
+  .cube-face.top    { transform: rotateX(90deg) translateZ(75px); }
+  .cube-face.bottom { transform: rotateX(-90deg) translateZ(75px); }
+  .cube-face .face-emoji { font-size: 26px; }
+  .cube-face .face-text { font-size: 12px; line-height: 1.3; }
+  .cube-face .face-tag { font-size: 7px; letter-spacing: 1px; }
+  .cube-shadow { width: 130px; bottom: -30px; }
+  .cube-btn { padding: 12px 22px; font-size: 13px; }
+  .designlab-page { padding-top: 90px; }
+  .designlab-grid { grid-template-columns: 1fr; gap: 14px; }
+  .designlab-card { min-height: 160px; padding: 22px 16px; }
+  .designlab-card .dl-icon { font-size: 36px; }
+  .designlab-card h3 { font-size: 19px; }
+  .designlab-builder { padding: 22px 18px; }
+  .builder-head h3 { font-size: 19px; }
+  .builder-preview { padding: 20px; min-height: 200px; }
+  .builder-preview h4 { font-size: 24px; }
+  .ref-board { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .builder-btn { padding: 10px 16px; font-size: 11px; }
+  .bootstrap-page { padding-top: 90px; }
+  .bp-indicator { top: 70px; font-size: 11px; }
+}
+
+@media(max-width: 380px) {
+  .header-actions .icon-btn:not(.menu-btn) { width: 36px; height: 36px; font-size: 14px; }
+  .lang-btn { padding: 0 10px; }
+  .logo { font-size: 24px; }
+  .hero h1 { font-size: 40px; }
+  .cube { width: 130px; height: 130px; }
+  .cube-face { width: 130px; height: 130px; }
+  .cube-face.front  { transform: translateZ(65px); }
+  .cube-face.back   { transform: rotateY(180deg) translateZ(65px); }
+  .cube-face.right  { transform: rotateY(90deg) translateZ(65px); }
+  .cube-face.left   { transform: rotateY(-90deg) translateZ(65px); }
+  .cube-face.top    { transform: rotateX(90deg) translateZ(65px); }
+  .cube-face.bottom { transform: rotateX(-90deg) translateZ(65px); }
+  .cube-face .face-text { font-size: 11px; }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+.spark { position: fixed; border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%, -50%); animation: sparkFade 0.9s ease-out forwards; }
+@keyframes sparkFade { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); } }
+
+@supports (padding: env(safe-area-inset-top)) {
+  body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  header {
+    padding-top: calc(14px + env(safe-area-inset-top));
+    padding-left: calc(5% + env(safe-area-inset-left));
+    padding-right: calc(5% + env(safe-area-inset-right));
+  }
+  footer { padding-bottom: calc(30px + env(safe-area-inset-bottom)); }
+  .tg-fab { left: calc(16px + env(safe-area-inset-left)); bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .back-top { right: calc(16px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); }
+  nav.open { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+}
+html, body { max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+button, a, .filter, .cube-btn, .builder-btn, .icon-btn, .lab-swatch, .palette-dot {
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation;
+}
+@supports (-webkit-touch-callout: none) {
+  header { position: -webkit-sticky; position: sticky; top: 0; }
+}
+.reviews-slider { -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
+input[type="range"] { -webkit-appearance: none; appearance: none; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; }
+
+@media (max-width: 414px) {
+  .icon-btn { min-width: 44px; min-height: 44px; }
+  nav a { min-height: 48px; display: flex; align-items: center; justify-content: center; }
+  .btn { min-height: 48px; }
+  .filter { min-height: 44px; display: inline-flex; align-items: center; }
+  .details { min-height: 44px; padding: 8px 0; }
+  .cube-btn { min-height: 44px; }
+  .builder-btn { min-height: 44px; }
+  .palette-dot, .lab-swatch { min-height: 44px; min-width: 44px; }
+  .generate-btn { min-height: 48px; }
+  .hero h1 { font-size: clamp(38px, 11vw, 52px); line-height: 1.08; }
+  .hero h2 { font-size: 18px; line-height: 1.35; }
+  .description { font-size: 14.5px; line-height: 1.75; }
+  section { padding: 60px 5%; }
+  .visual { min-height: 340px; }
+  .orbit.one { width: 220px; height: 220px; }
+  .orbit.two { width: 290px; height: 290px; }
+  .chip { font-size: 9px; padding: 7px 11px; border-radius: 12px; }
+  .hero-photo-wrap { width: min(100%, 320px); padding: 6px; border-radius: 22px; }
+  .hero-photo { border-radius: 16px; }
+  .skill { padding: 22px 18px; }
+  .skill h3 { font-size: 20px; margin-top: 18px; }
+  .skill p { font-size: 13px; min-height: 0; }
+  .projects-grid { gap: 18px; }
+  .art { height: 200px; }
+  .project-info { padding: 20px 18px; }
+  .project-info h3 { font-size: 22px; }
+  .project-info p { font-size: 14px; }
+  .service-card { padding: 26px 20px; }
+  .service-icon { font-size: 36px; margin-bottom: 16px; }
+  .service-card h3 { font-size: 21px; }
+  .service-card p { font-size: 14px; }
+  .about-card { padding: 26px 20px; }
+  .about-card h3 { font-size: 24px; }
+  .about-card p { font-size: 14.5px; }
+  .stat { padding: 16px; }
+  .stat strong { font-size: 30px; }
+  .review-card { padding: 26px 20px; }
+  .review-text { font-size: 15.5px; line-height: 1.65; }
+  .review-author { font-size: 14px; }
+  .review-form-wrap { padding: 26px 18px; }
+  .review-form-wrap h3 { font-size: 24px; }
+  #contact-form input, #contact-form textarea { font-size: 16px; padding: 14px 16px; }
+  #contact-form button[type="submit"] { width: 100%; padding: 16px 24px; font-size: 15px; }
+  .designlab-grid { gap: 12px; }
+  .designlab-card { padding: 20px 16px; min-height: 150px; }
+  .designlab-card .dl-icon { font-size: 34px; }
+  .designlab-card h3 { font-size: 18px; }
+  .designlab-card p { font-size: 12px; }
+  .designlab-builder { padding: 20px 16px; border-radius: 22px; }
+  .builder-head h3 { font-size: 18px; }
+  .builder-preview { padding: 20px 16px; min-height: 190px; }
+  .builder-preview h4 { font-size: 22px; }
+  .builder-preview p { font-size: 13px; }
+  .ref-board { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .builder-btn { font-size: 11px; padding: 10px 14px; }
+  .cube-page { padding-top: 80px; }
+  .cube-stage { height: 300px; perspective: 900px; }
+  .cube { width: 140px; height: 140px; }
+  .cube-face { width: 140px; height: 140px; padding: 10px; gap: 5px; border-radius: 14px; }
+  .cube-face.front  { transform: translateZ(70px); }
+  .cube-face.back   { transform: rotateY(180deg) translateZ(70px); }
+  .cube-face.right  { transform: rotateY(90deg) translateZ(70px); }
+  .cube-face.left   { transform: rotateY(-90deg) translateZ(70px); }
+  .cube-face.top    { transform: rotateX(90deg) translateZ(70px); }
+  .cube-face.bottom { transform: rotateX(-90deg) translateZ(70px); }
+  .cube-face .face-emoji { font-size: 24px; }
+  .cube-face .face-text { font-size: 11px; line-height: 1.3; }
+  .cube-face .face-tag { font-size: 7px; letter-spacing: 1px; }
+  .cube-shadow { width: 120px; bottom: -26px; }
+  .cube-controls { gap: 10px; }
+  .cube-btn { padding: 12px 20px; font-size: 13px; }
+  .cube-hint { font-size: 12px; }
+  .contact-card { padding: 46px 20px; }
+  .contact-card p:not(.eyebrow) { font-size: 14.5px; }
+  footer { padding: 28px 5%; font-size: 12px; gap: 12px; }
+  dialog { padding: 28px 20px; width: calc(100% - 32px); max-width: 100%; }
+  dialog h2 { font-size: 24px; }
+  .glass, .designlab-builder { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+}
+
+@media (min-width: 415px) and (max-width: 430px) {
+  .hero h1 { font-size: clamp(42px, 10vw, 58px); }
+  .hero-photo-wrap { width: min(100%, 360px); }
+  .cube { width: 150px; height: 150px; }
+  .cube-face { width: 150px; height: 150px; }
+  .cube-face.front  { transform: translateZ(75px); }
+  .cube-face.back   { transform: rotateY(180deg) translateZ(75px); }
+  .cube-face.right  { transform: rotateY(90deg) translateZ(75px); }
+  .cube-face.left   { transform: rotateY(-90deg) translateZ(75px); }
+  .cube-face.top    { transform: rotateX(90deg) translateZ(75px); }
+  .cube-face.bottom { transform: rotateX(-90deg) translateZ(75px); }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  header { padding-top: 10px; padding-bottom: 10px; }
+  .hero { padding-top: 40px; min-height: auto; }
+  .hero h1 { font-size: clamp(36px, 6vw, 56px); }
+  .cube-stage { height: 260px; }
+  nav a { padding: 10px 20px; font-size: 16px; }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .glass:hover, .btn:hover, .icon-btn:hover, .filter:hover, .details:hover,
+  .cube-btn:hover, .builder-btn:hover, .generate-btn:hover, .palette-dot:hover,
+  .designlab-card:hover, .ref-tile:hover, .photo-tile:hover img, .project:hover .art img {
+    transform: none !important; box-shadow: initial;
+  }
+  .glass:hover { border-color: var(--border); }
+  .btn:hover { background: var(--card); }
+  .icon-btn:hover { background: var(--card); color: var(--text); }
+  .filter:hover { background: var(--card); color: var(--muted); }
+  .filter.active:hover { background: var(--pink); color: #fff; }
+  .cube-btn:hover { background: transparent; color: var(--text); }
+  .builder-btn:hover { background: var(--surface); color: var(--text); }
+}
+
+@supports (padding: max(0px)) {
+  .tg-fab { left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); }
+  .back-top { right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); }
+}
+
+#jq-todo-list li { transition: background-color 0.35s ease, color 0.35s ease; }
+#jq-name.error-border { border-color: #ef4444 !important; box-shadow: 0 0 0 3px rgba(239,68,68,0.2) !important; }
+#jq-greeting { transition: opacity 0.3s ease; }
+.jq-reset-btn { background: transparent !important; border-color: var(--border) !important; color: var(--muted) !important; }
+.jq-reset-btn:hover { background: var(--pink) !important; color: #fff !important; border-color: var(--pink) !important; }
+</style>
+</head>
+<body class="">
+
+<div class="hearts-bg" id="heartsBg"></div>
+<div class="bg-blobs"><div class="b1"></div><div class="b2"></div><div class="b3"></div></div>
+<div class="progress" id="progress"></div>
+
+<header id="header">
+  <a href="#" class="logo" data-page="home">A<span>.</span></a>
+  <nav id="nav">
+    <a href="#" data-page="home" class="active" data-ru="Главная" data-en="Home">Главная</a>
+    <a href="#" data-page="projects" data-ru="Проекты" data-en="Projects">Проекты</a>
+    <a href="#" data-page="services" data-ru="Услуги" data-en="Services">Услуги</a>
+    <a href="#" data-page="about" data-ru="Обо мне" data-en="About">Обо мне</a>
+    <a href="#" data-page="reviews" data-ru="Отзывы" data-en="Reviews">Отзывы</a>
+    <a href="#" data-page="game" data-ru="Design Lab" data-en="Design Lab">Design Lab</a>
+    <a href="#" data-page="pixel" data-ru="Куб вдохновения" data-en="Inspiration Cube">Куб вдохновения</a>
+    <a href="#" data-page="jquery" data-ru="jQuery Lab" data-en="jQuery Lab">jQuery Lab</a>
+    <a href="#" data-page="bootstrap" data-ru="Bootstrap Lab" data-en="Bootstrap Lab">Bootstrap Lab</a>
+    <a href="#" data-page="contact" data-ru="Контакты" data-en="Contacts">Контакты</a>
+  </nav>
+  <div class="header-actions">
+    <button class="icon-btn lang-btn" id="langBtn" aria-label="Сменить язык">EN</button>
+    <button class="icon-btn" id="themeBtn" aria-label="Тема">🌙</button>
+    <button class="icon-btn" id="shareBtn" aria-label="Поделиться" title="Поделиться сайтом">🔗</button>
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Меню">
+      <span class="burger-line"></span>
+      <span class="burger-line"></span>
+      <span class="burger-line"></span>
+    </button>
+  </div>
+</header>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div>
+      <p class="eyebrow" data-ru="WEB DESIGNER" data-en="WEB DESIGNER">WEB DESIGNER</p>
+      <div class="status"><i></i> <span data-ru="Открыта к проектам" data-en="Open to projects">Открыта к проектам</span></div>
+      <h1><span data-ru="Привет," data-en="Hi,">Привет,</span><br><span data-ru="я" data-en="I'm">я</span> <span class="gradient" data-ru="Александра" data-en="Alexandra">Александра</span></h1>
+      <h2><span data-ru="Начинающий веб-дизайнер," data-en="Junior web designer,">Начинающий веб-дизайнер,</span><br><span data-ru="создаю эстетичные сайты" data-en="creating aesthetic websites">создаю эстетичные сайты</span></h2>
+      <p class="description" data-ru="Я только начинаю свой путь в веб-дизайне, но уже горю этим делом. Люблю минимализм, продуманные детали и интерфейсы, в которые хочется возвращаться." data-en="I'm just starting my journey in web design, but I'm already passionate about it. I love minimalism, thoughtful details and interfaces you want to return to.">Я только начинаю свой путь в веб-дизайне, но уже горю этим делом. Люблю минимализм, продуманные детали и интерфейсы, в которые хочется возвращаться.</p>
+      <div class="buttons">
+        <a href="#" class="btn primary" data-page="projects" data-ru="Смотреть работы →" data-en="View works →">Смотреть работы →</a>
+        <a href="#" class="btn" data-page="contact" data-ru="Связаться" data-en="Contact me">Связаться</a>
+      </div>
+      <div class="socials">
+        <a href="https://t.me/olexsiis" target="_blank" rel="noopener">Telegram ↗</a>
+        <a href="#" target="_blank">Behance</a>
+        <a href="#" target="_blank">Dribbble</a>
+      </div>
+    </div>
+    <div class="visual hero-visual">
+      <div class="stars"><span>✦</span><span>✧</span><span>✦</span><span>✧</span></div>
+      <div class="orbit one"></div>
+      <div class="orbit two"></div>
+      <div class="planet">🌸</div>
+      <div class="hero-photo-wrap">
+        <img class="hero-photo" src="workplace.jpg" alt="Workplace">
+        <div class="photo-caption"><span>✦ alx.design</span><span>est. 2024</span></div>
+      </div>
+      <div class="chip a">💗 UI/UX</div>
+      <div class="chip b">✨ Web Design</div>
+      <div class="chip c">🎀 Figma</div>
+    </div>
+  </section>
+  <div class="marquee">
+    <div>
+      <span>UI DESIGN</span><span>♥</span><span>UX RESEARCH</span><span>♥</span>
+      <span>FIGMA</span><span>♥</span><span>TYPOGRAPHY</span><span>♥</span>
+      <span>WEB DESIGN</span><span>♥</span><span>PROTOTYPING</span><span>♥</span>
+      <span>UI DESIGN</span><span>♥</span><span>UX RESEARCH</span><span>♥</span>
+    </div>
+  </div>
+  <section>
+    <div class="heading reveal">
+      <p class="eyebrow" data-ru="НАВЫКИ" data-en="SKILLS">НАВЫКИ</p>
+      <h2><span data-ru="Что я" data-en="What I">Что я</span> <span class="gradient" data-ru="умею" data-en="can do">умею</span></h2>
+      <p data-ru="Мои навыки на данный момент" data-en="My current skills">Мои навыки на данный момент</p>
+    </div>
+    <div class="skills-grid">
+      <div class="skill glass reveal"><div class="skill-icon">🎨</div><h3>UI Design</h3><p data-ru="Создание эстетичных интерфейсов" data-en="Creating aesthetic interfaces">Создание эстетичных интерфейсов</p><div class="bar"><span style="--level:80%"></span></div></div>
+      <div class="skill glass reveal"><div class="skill-icon">🔍</div><h3>UX Research</h3><p data-ru="Анализ пользователей и конкурентов" data-en="User and competitor analysis">Анализ пользователей и конкурентов</p><div class="bar"><span style="--level:70%"></span></div></div>
+      <div class="skill glass reveal"><div class="skill-icon">✨</div><h3>Prototyping</h3><p data-ru="Интерактивные прототипы в Figma" data-en="Interactive prototypes in Figma">Интерактивные прототипы в Figma</p><div class="bar"><span style="--level:85%"></span></div></div>
+      <div class="skill glass reveal"><div class="skill-icon">💻</div><h3>Webflow / Tilda</h3><p data-ru="Сборка сайтов без кода" data-en="No-code website building">Сборка сайтов без кода</p><div class="bar"><span style="--level:75%"></span></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- PROJECTS -->
+<div class="page" id="page-projects">
+  <section class="projects-hero">
+    <p class="eyebrow" data-ru="ПОРТФОЛИО" data-en="PORTFOLIO">ПОРТФОЛИО</p>
+    <h1><span data-ru="Мои" data-en="My">Мои</span> <span class="gradient" data-ru="работы" data-en="works">работы</span></h1>
+    <p data-ru="Проекты, которые я сделала во время обучения и не только" data-en="Projects I've done during my studies and beyond">Проекты, которые я сделала во время обучения и не только</p>
+  </section>
+  <section style="padding-top:0">
+    <div class="filters">
+      <button class="filter active" data-filter="all" data-ru="Все" data-en="All">Все</button>
+      <button class="filter" data-filter="web" data-ru="Web" data-en="Web">Web</button>
+      <button class="filter" data-filter="design" data-ru="UI/UX" data-en="UI/UX">UI/UX</button>
+      <button class="filter" data-filter="mobile" data-ru="Mobile" data-en="Mobile">Mobile</button>
+    </div>
+    <div class="projects-grid">
+      <article class="project glass reveal" data-type="web">
+        <div class="art one"><img src="cod.jpg" alt="Nebula Dashboard"><span class="art-label">WEB DESIGN</span></div>
+        <div class="project-info">
+          <p class="project-type">WEB · FIGMA</p>
+          <h3>Nebula Dashboard</h3>
+          <p data-ru="Дизайн панели аналитики с интерактивными графиками и тёмной темой." data-en="Analytics dashboard design with interactive charts and dark theme.">Дизайн панели аналитики с интерактивными графиками и тёмной темой.</p>
+          <button class="details" data-title="Nebula Dashboard" data-desc-ru="Мой первый крупный проект в Figma. Панель аналитики с кастомными графиками, фильтрами и адаптивной сеткой." data-desc-en="My first major Figma project. Analytics dashboard with custom charts, filters and an adaptive grid." data-ru="Подробнее →" data-en="Read more →">Подробнее →</button>
+        </div>
+      </article>
+      <article class="project glass reveal" data-type="design">
+        <div class="art two"><img src="https://images.unsplash.com/photo-1561070791-2526d30994b5?q=80&w=1000&auto=format&fit=crop" alt="WOW Fest Branding"><span class="art-label">BRANDING</span></div>
+        <div class="project-info">
+          <p class="project-type">UI/UX · BRANDING</p>
+          <h3>WOW Fest</h3>
+          <p data-ru="Концепт айдентики для музыкального фестиваля — постеры и соцсети." data-en="Identity concept for a music festival — posters and social media.">Концепт айдентики для музыкального фестиваля — постеры и соцсети.</p>
+          <button class="details" data-title="WOW Fest" data-desc-ru="Учебный проект по созданию визуальной айдентики: логотип, постерная серия и оформление соцсетей." data-desc-en="Academic project on creating visual identity: logo, poster series and social media design." data-ru="Подробнее →" data-en="Read more →">Подробнее →</button>
+        </div>
+      </article>
+      <article class="project glass reveal" data-type="mobile">
+        <div class="art three"><img src="interface.jpg" alt="Daily App"><span class="art-label">MOBILE APP</span></div>
+        <div class="project-info">
+          <p class="project-type">MOBILE · UI</p>
+          <h3>Daily App</h3>
+          <p data-ru="Минималистичный дизайн приложения-трекера привычек." data-en="Minimalist design of a habit tracker app.">Минималистичный дизайн приложения-трекера привычек.</p>
+          <button class="details" data-title="Daily App" data-desc-ru="Прототип мобильного приложения для трекинга привычек. Чистый интерфейс и продуманная навигация." data-desc-en="Mobile app prototype for habit tracking. Clean interface and well-thought-out navigation." data-ru="Подробнее →" data-en="Read more →">Подробнее →</button>
+        </div>
+      </article>
+      <article class="project glass reveal" data-type="web">
+        <div class="art four"><img src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?q=80&w=1000&auto=format&fit=crop" alt="Vinyl Room"><span class="art-label">WEB DESIGN</span></div>
+        <div class="project-info">
+          <p class="project-type">WEB · UI</p>
+          <h3>Vinyl Room</h3>
+          <p data-ru="Концепт веб-плеера с визуализацией и коллекцией винила." data-en="Web player concept with visualization and vinyl collection.">Концепт веб-плеера с визуализацией и коллекцией винила.</p>
+          <button class="details" data-title="Vinyl Room" data-desc-ru="Дизайн-концепт музыкального веб-плеера с акцентом на эстетику винила и необычную визуализацию." data-desc-en="Design concept of a music web player with a focus on vinyl aesthetics and unusual visualization." data-ru="Подробнее →" data-en="Read more →">Подробнее →</button>
+        </div>
+      </article>
+    </div>
+  </section>
+</div>
+
+<!-- SERVICES -->
+<div class="page" id="page-services">
+  <section class="services-hero">
+    <p class="eyebrow" data-ru="ЧТО Я ДЕЛАЮ" data-en="WHAT I DO">ЧТО Я ДЕЛАЮ</p>
+    <h1><span data-ru="Мои" data-en="My">Мои</span> <span class="gradient" data-ru="услуги" data-en="services">услуги</span></h1>
+    <p style="color:var(--muted); margin-top:20px;" data-ru="Помогу с дизайном вашего проекта" data-en="I will help with your project design">Помогу с дизайном вашего проекта</p>
+  </section>
+  <section style="padding-top:0">
+    <div class="services-grid">
+      <div class="service-card glass reveal"><div class="service-icon">🎀</div><h3 data-ru="UI/UX Дизайн" data-en="UI/UX Design">UI/UX Дизайн</h3><p data-ru="Создам красивый и удобный интерфейс для вашего сайта или приложения. Прототипы, вайрфреймы, финальный дизайн в Figma." data-en="I will create a beautiful and convenient interface for your website or app. Prototypes, wireframes, final design in Figma.">Создам красивый и удобный интерфейс для вашего сайта или приложения.</p><div class="service-price" data-ru="договорная" data-en="negotiable">договорная</div></div>
+      <div class="service-card glass reveal"><div class="service-icon">💻</div><h3 data-ru="Web Design" data-en="Web Design">Web Design</h3><p data-ru="Разработаю дизайн лендинга или многостраничного сайта с адаптацией под мобильные устройства." data-en="I will develop a landing page or multi-page website design with mobile adaptation.">Разработаю дизайн лендинга или многостраничного сайта.</p><div class="service-price" data-ru="договорная" data-en="negotiable">договорная</div></div>
+      <div class="service-card glass reveal"><div class="service-icon">✨</div><h3 data-ru="Дизайн под ключ" data-en="Turnkey Design">Дизайн под ключ</h3><p data-ru="Полный цикл: от исследования и прототипа до сборки на Tilda или Webflow." data-en="Full cycle: from research and prototype to assembly on Tilda or Webflow.">Полный цикл: от исследования и прототипа до сборки на Tilda или Webflow.</p><div class="service-price" data-ru="договорная" data-en="negotiable">договорная</div></div>
+    </div>
+  </section>
+</div>
+
+<!-- ABOUT -->
+<div class="page" id="page-about">
+  <section>
+    <div class="heading reveal">
+      <p class="eyebrow" data-ru="ОБО МНЕ" data-en="ABOUT ME">ОБО МНЕ</p>
+      <h2><span data-ru="Немного" data-en="A little">Немного</span> <span class="gradient" data-ru="обо мне" data-en="about me">обо мне</span></h2>
+      <p data-ru="Веб-дизайнер и просто творческий человек" data-en="Web designer and just a creative person">Веб-дизайнер и просто творческий человек</p>
+    </div>
+    <div class="about-grid">
+      <div class="about-card glass reveal">
+        <div class="about-icon">✦</div>
+        <h3 data-ru="Привет, я Александра" data-en="Hi, I'm Alexandra">Привет, я Александра</h3>
+        <p data-ru="Я начинающий веб-дизайнер. Мне нравится превращать идеи в стильные и понятные интерфейсы. Постоянно учусь новому, слежу за трендами и не боюсь экспериментировать." data-en="I'm a junior web designer. I enjoy turning ideas into stylish and clear interfaces. I constantly learn new things, follow trends and am not afraid to experiment.">Я начинающий веб-дизайнер. Мне нравится превращать идеи в стильные и понятные интерфейсы.</p>
+        <p data-ru="Работаю в Figma, изучаю UX-исследования и хочу делать сайты, которые приносят пользу людям." data-en="I work in Figma, study UX research and want to make websites that benefit people.">Работаю в Figma, изучаю UX-исследования и хочу делать сайты, которые приносят пользу людям.</p>
+        <div class="about-photo"><img src="gid.jpg" alt="About me"></div>
+      </div>
+      <div class="stats">
+        <div class="stat glass reveal"><strong>1+</strong><span data-ru="год обучения" data-en="year of studying">год обучения</span></div>
+        <div class="stat glass reveal"><strong>10+</strong><span data-ru="работ в портфолио" data-en="works in portfolio">работ в портфолио</span></div>
+        <div class="stat glass reveal"><strong>100%</strong><span data-ru="вовлеченность" data-en="dedication">вовлеченность</span></div>
+        <div class="stat glass reveal"><strong>∞</strong><span data-ru="идей в голове" data-en="ideas in my head">идей в голове</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="photo-gallery">
+    <div class="heading reveal">
+      <p class="eyebrow" data-ru="ГАЛЕРЕЯ" data-en="GALLERY">ГАЛЕРЕЯ</p>
+      <h2><span data-ru="Жизнь" data-en="Life">Жизнь</span> <span class="gradient" data-ru="вне дизайна" data-en="outside design">вне дизайна</span></h2>
+    </div>
+    <div class="photo-gallery-grid">
+      <div class="photo-tile reveal"><img src="rrr.jpg" alt="Studio"><span data-ru="Студия" data-en="Studio">Студия</span></div>
+      <div class="photo-tile reveal"><img src="ppp.jpg" alt="Travel"><span data-ru="Путешествия" data-en="Travel">Путешествия</span></div>
+      <div class="photo-tile reveal"><img src="cofe.jpg" alt="Coffee"><span data-ru="Кофе" data-en="Coffee">Кофе</span></div>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="heading reveal">
+      <p class="eyebrow" data-ru="ИНСТРУМЕНТЫ" data-en="TOOLS">ИНСТРУМЕНТЫ</p>
+      <h2><span data-ru="Чем я" data-en="What I">Чем я</span> <span class="gradient" data-ru="пользуюсь" data-en="use">пользуюсь</span></h2>
+    </div>
+    <div class="tech-cloud reveal">
+      <span>Figma</span><span>FigJam</span><span>Tilda</span><span>Webflow</span>
+      <span>Photoshop</span><span>Illustrator</span><span>Notion</span><span>Trello</span>
+      <span>Miro</span><span>HTML/CSS</span>
+    </div>
+  </section>
+</div>
+
+<!-- REVIEWS -->
+<div class="page" id="page-reviews">
+  <section>
+    <div class="heading reveal">
+      <p class="eyebrow" data-ru="ОТЗЫВЫ" data-en="REVIEWS">ОТЗЫВЫ</p>
+      <h2><span data-ru="Что обо мне" data-en="What people">Что обо мне</span> <span class="gradient" data-ru="говорят" data-en="say">говорят</span></h2>
+      <p data-ru="Мнения коллег и заказчиков" data-en="Opinions of colleagues and clients">Мнения коллег и заказчиков</p>
+    </div>
+    <div class="reviews-slider">
+      <div class="review-card glass">
+        <div class="review-text" data-ru="«Александра — очень внимательный дизайнер. Она вникла в задачу с полуслова и сделала дизайн даже лучше, чем я представлял.»" data-en="“Alexandra is a very attentive designer. She grasped the task immediately and made the design even better than I imagined.”">«Александра — очень внимательный дизайнер. Она вникла в задачу с полуслова и сделала дизайн даже лучше, чем я представлял.»</div>
+        <div class="review-author">— Иван Петров, <span data-ru="основатель стартапа" data-en="startup founder">основатель стартапа</span></div>
+      </div>
+      <div class="review-card glass">
+        <div class="review-text" data-ru="«Быстро, красиво и по делу. Очень понравилось работать с Александрой над мобильным приложением. Рекомендую!»" data-en="“Fast, beautiful and to the point. I really enjoyed working with Alexandra on the mobile app. Highly recommend!”">«Быстро, красиво и по делу. Очень понравилось работать с Александрой над мобильным приложением. Рекомендую!»</div>
+        <div class="review-author">— Мария Смирнова, <span data-ru="продакт-менеджер" data-en="product manager">продакт-менеджер</span></div>
+      </div>
+    </div>
+    <div class="review-form-wrap reveal">
+      <h3 data-ru="Оставить свой отзыв" data-en="Leave your review">Оставить свой отзыв</h3>
+      <p class="form-hint" data-ru="Заполни форму — я обязательно отвечу 💌" data-en="Fill the form — I'll definitely reply 💌">Заполни форму — я обязательно отвечу 💌</p>
+      <form id="contact-form" enctype="multipart/form-data">
+        <input name="fi-sender-fullName" placeholder="Ваше имя" data-ru-placeholder="Ваше имя" data-en-placeholder="Your name" required />
+        <input name="fi-sender-email" type="email" placeholder="Email" data-ru-placeholder="Email" data-en-placeholder="Email" required />
+        <textarea name="fi-text-message" placeholder="Ваш отзыв..." data-ru-placeholder="Ваш отзыв..." data-en-placeholder="Your review..." required></textarea>
+        <button type="submit" data-ru="Отправить" data-en="Send">Отправить</button>
+        <p id="form-status"></p>
+      </form>
+    </div>
+  </section>
+</div>
+
+<!-- DESIGN LAB -->
+<div class="page" id="page-game">
+  <section class="designlab-page">
+    <div class="heading reveal">
+      <p class="eyebrow" data-ru="ДИЗАЙН-ЛАБОРАТОРИЯ" data-en="DESIGN LAB">ДИЗАЙН-ЛАБОРАТОРИЯ</p>
+      <h2><span data-ru="Песочница" data-en="Sandbox">Песочница</span> <span class="gradient" data-ru="веб-дизайнера" data-en="for web designers">веб-дизайнера</span></h2>
+      <p data-ru="Крути ползунки, меняй палитру и смотри, как оживает карточка. Это не просто вдохновение — это инструмент!" data-en="Drag the sliders, change the palette and watch the card come alive. This is not just inspiration — it's a tool!">Крути ползунки, меняй палитру и смотри, как оживает карточка. Это не просто вдохновение — это инструмент!</p>
+    </div>
+    <div class="designlab-grid reveal">
+      <div class="designlab-card"><div class="dl-icon">🎨</div><h3 data-ru="Цвет и свет" data-en="Color & Light">Цвет и свет</h3><p data-ru="Палитры, градиенты, свечения — найди своё настроение" data-en="Palettes, gradients, glows — find your mood">Палитры, градиенты, свечения — найди своё настроение</p></div>
+      <div class="designlab-card"><div class="dl-icon">✍️</div><h3 data-ru="Типографика" data-en="Typography">Типографика</h3><p data-ru="Шрифты, размеры, контраст — как заставить текст звучать" data-en="Fonts, sizes, contrast — how to make text sing">Шрифты, размеры, контраст — как заставить текст звучать</p></div>
+      <div class="designlab-card"><div class="dl-icon">🧩</div><h3 data-ru="Композиция" data-en="Composition">Композиция</h3><p data-ru="Отступы, радиусы, тени — гармония в деталях" data-en="Spacing, radii, shadows — harmony in details">Отступы, радиусы, тени — гармония в деталях</p></div>
+    </div>
+    <div class="designlab-builder reveal">
+      <div class="builder-head"><h3 data-ru="Живой конструктор карточки" data-en="Live Card Builder">Живой конструктор карточки</h3><span data-ru="REAL-TIME CSS" data-en="REAL-TIME CSS">REAL-TIME CSS</span></div>
+      <div class="builder-grid">
+        <div class="builder-controls">
+          <div class="builder-row"><label><span data-ru="Скругление" data-en="Radius">Скругление</span> <b id="bRadiusVal">24px</b></label><input type="range" id="bRadius" min="0" max="60" value="24"></div>
+          <div class="builder-row"><label><span data-ru="Размер шрифта" data-en="Font size">Размер шрифта</span> <b id="bSizeVal">32px</b></label><input type="range" id="bSize" min="18" max="48" value="32"></div>
+          <div class="builder-row"><label><span data-ru="Тень" data-en="Shadow">Тень</span> <b id="bShadowVal">25px</b></label><input type="range" id="bShadow" min="0" max="60" value="25"></div>
+          <div class="builder-row"><label><span data-ru="Цвет акцента" data-en="Accent color">Цвет акцента</span></label>
+            <div class="palette-row" id="bPalette">
+              <div class="palette-dot active" data-color="#ff5c9a" style="background:#ff5c9a" title="Pink"></div>
+              <div class="palette-dot" data-color="#9d7aff" style="background:#9d7aff" title="Violet"></div>
+              <div class="palette-dot" data-color="#4dd9c0" style="background:#4dd9c0" title="Mint"></div>
+              <div class="palette-dot" data-color="#ffb84d" style="background:#ffb84d" title="Amber"></div>
+              <div class="palette-dot" data-color="#5c9aff" style="background:#5c9aff" title="Sky"></div>
+              <div class="palette-dot" data-color="#ff5c7a" style="background:#ff5c7a" title="Rose"></div>
+            </div>
+          </div>
+        </div>
+        <div class="builder-preview" id="bPreview">
+          <div class="bp-glow"></div>
+          <h4 data-ru="Дизайн — это визуальное мышление" data-en="Design is visual thinking">Дизайн — это визуальное мышление</h4>
+          <p data-ru="Крути ползунки слева — и карточка меняется в реальном времени. Настоящий CSS." data-en="Drag the sliders on the left — and the card changes in real time. Real CSS.">Крути ползунки слева — и карточка меняется в реальном времени. Настоящий CSS.</p>
+          <div class="bp-pill" data-ru="ПОПРОБОВАТЬ" data-en="TRY IT">ПОПРОБОВАТЬ</div>
+        </div>
+      </div>
+      <div class="builder-actions">
+        <button class="builder-btn" id="bRandom">🎲 <span data-ru="Случайно" data-en="Random">Случайно</span></button>
+        <button class="builder-btn" id="bReset">↺ <span data-ru="Сброс" data-en="Reset">Сброс</span></button>
+        <button class="builder-btn" id="bCopy">📋 <span data-ru="Скопировать CSS" data-en="Copy CSS">Скопировать CSS</span></button>
+      </div>
+    </div>
+    <div class="ref-board reveal" id="refBoard">
+      <div class="ref-tile"><img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=600&auto=format&fit=crop" alt="Glass UI"><span>Glassmorphism</span></div>
+      <div class="ref-tile"><img src="https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=600&auto=format&fit=crop" alt="Minimal"><span>Minimalism</span></div>
+      <div class="ref-tile"><img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=600&auto=format&fit=crop" alt="Retro"><span>Retro UI</span></div>
+      <div class="ref-tile"><img src="https://images.unsplash.com/photo-1541701494587-cb58502866ab?q=80&w=600&auto=format&fit=crop" alt="Abstract"><span>Abstract</span></div>
+      <div class="ref-tile"><img src="https://images.unsplash.com/photo-1561070791-2526d30994b5?q=80&w=600&auto=format&fit=crop" alt="Branding"><span>Branding</span></div>
+      <div class="ref-tile"><img src="https://images.unsplash.com/photo-1626785774573-4b799315345d?q=80&w=600&auto=format&fit=crop" alt="Typography"><span>Typography</span></div>
+      <div class="ref-tile"><img src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?q=80&w=600&auto=format&fit=crop" alt="Vinyl"><span>Vinyl</span></div>
+      <div class="ref-tile"><img src="https://images.unsplash.com/photo-1557672172-298e090bd0f1?q=80&w=600&auto=format&fit=crop" alt="Neon"><span>Neon</span></div>
+    </div>
+  </section>
+</div>
+
+<!-- 3D CUBE -->
+<div class="page" id="page-pixel">
+  <section class="cube-page">
+    <div class="heading reveal">
+      <p class="eyebrow" data-ru="ИНТЕРАКТИВ" data-en="INTERACTIVE">ИНТЕРАКТИВ</p>
+      <h2><span data-ru="Куб" data-en="Cube">Куб</span> <span class="gradient" data-ru="вдохновения" data-en="of inspiration">вдохновения</span></h2>
+      <p data-ru="Покрути куб пальцем или мышкой — каждая грань дарит новую порцию мотивации!" data-en="Spin the cube with your finger or mouse — each face gives a new dose of motivation!">Покрути куб пальцем или мышкой — каждая грань дарит новую порцию мотивации!</p>
+    </div>
+    <div class="cube-stage reveal" id="cubeStage">
+      <div class="cube" id="cube">
+        <div class="cube-face front"><div class="face-emoji">💖</div><div class="face-text" data-ru="Ты создаёшь невероятно эстетичные вещи. Не останавливайся!" data-en="You create incredibly aesthetic things. Don't stop!">Ты создаёшь невероятно эстетичные вещи. Не останавливайся!</div><div class="face-tag" data-ru="ГРАНЬ 1" data-en="FACE 1">ГРАНЬ 1</div></div>
+        <div class="cube-face back"><div class="face-emoji">🔥</div><div class="face-text" data-ru="Твой вкус в дизайне — это огонь. Ты классная!" data-en="Your taste in design is on fire. You're awesome!">Твой вкус в дизайне — это огонь. Ты классная!</div><div class="face-tag" data-ru="ГРАНЬ 2" data-en="FACE 2">ГРАНЬ 2</div></div>
+        <div class="cube-face right"><div class="face-emoji">🌱</div><div class="face-text" data-ru="Каждый твой проект становится лучше предыдущего. Это рост!" data-en="Every project of yours is better than the last. That's growth!">Каждый твой проект становится лучше предыдущего. Это рост!</div><div class="face-tag" data-ru="ГРАНЬ 3" data-en="FACE 3">ГРАНЬ 3</div></div>
+        <div class="cube-face left"><div class="face-emoji">💎</div><div class="face-text" data-ru="Идеи в твоей голове — на вес золота. Делись ими с миром!" data-en="The ideas in your head are worth their weight in gold. Share them with the world!">Идеи в твоей голове — на вес золота. Делись ими с миром!</div><div class="face-tag" data-ru="ГРАНЬ 4" data-en="FACE 4">ГРАНЬ 4</div></div>
+        <div class="cube-face top"><div class="face-emoji">🌸</div><div class="face-text" data-ru="Ты прирождённый творец. У тебя всё получится!" data-en="You are a born creator. You will succeed!">Ты прирождённый творец. У тебя всё получится!</div><div class="face-tag" data-ru="ГРАНЬ 5" data-en="FACE 5">ГРАНЬ 5</div></div>
+        <div class="cube-face bottom"><div class="face-emoji">⚡</div><div class="face-text" data-ru="Даже когда сложно, ты находишь вдохновение. Это суперсила!" data-en="Even when it's hard, you find inspiration. That's a superpower!">Даже когда сложно, ты находишь вдохновение. Это суперсила!</div><div class="face-tag" data-ru="ГРАНЬ 6" data-en="FACE 6">ГРАНЬ 6</div></div>
+      </div>
+      <div class="cube-shadow"></div>
+    </div>
+    <div class="cube-controls">
+      <button class="cube-btn" id="cubeSpin"><span data-ru="Крутить" data-en="Spin">Крутить</span> 🎲</button>
+      <button class="cube-btn" id="cubeReset"><span data-ru="Сброс" data-en="Reset">Сброс</span> ↺</button>
+    </div>
+    <p class="cube-hint">
+      <strong data-ru="Совет:" data-en="Tip:">Совет:</strong>
+      <span data-ru="Потяни куб в любую сторону — он будет плавно вращаться за пальцем." data-en="Drag the cube in any direction — it will smoothly rotate with your finger.">Потяни куб в любую сторону — он будет плавно вращаться за пальцем.</span>
+    </p>
+  </section>
+</div>
+
+<!-- JQUERY LAB -->
+<div class="page" id="page-jquery">
+  <section class="designlab-page">
+    <div class="heading reveal">
+      <p class="eyebrow" data-ru="ИНТЕРАКТИВ" data-en="INTERACTIVE">ИНТЕРАКТИВ</p>
+      <h2><span data-ru="Магия" data-en="Magic of">Магия</span> <span class="gradient" data-ru="jQuery" data-en="jQuery">jQuery</span></h2>
+      <p data-ru="Интерактивные задания в стиле твоего портфолио" data-en="Interactive tasks styled for your portfolio">Интерактивные задания в стиле твоего портфолио</p>
+    </div>
+
+    <div class="designlab-builder reveal" style="text-align:left;">
+      <div class="builder-head">
+        <h3 data-ru="📋 Список дел дизайнера" data-en="📋 Designer's To-Do">📋 Список дел дизайнера</h3>
+        <span data-ru="СЕЛЕКТОРЫ" data-en="SELECTORS">СЕЛЕКТОРЫ</span>
+      </div>
+      <ul id="jq-todo-list" style="list-style:none; padding:0; margin:0 0 20px; border-radius:14px; overflow:hidden; border:1px solid var(--border);">
+        <li style="padding:12px 16px; background:#fff; color:#2b121c; border-bottom:1px solid #eee;">🎨 Нарисовать макет лендинга</li>
+        <li style="padding:12px 16px; background:#fff; color:#2b121c; border-bottom:1px solid #eee;">📚 Изучить UX-исследования</li>
+        <li style="padding:12px 16px; background:#fff; color:#2b121c; border-bottom:1px solid #eee;">🖌️ Собрать мудборд</li>
+        <li style="padding:12px 16px; background:#fff; color:#2b121c;">✨ Проверить тренды 2026</li>
+      </ul>
+      <button id="jq-task1-btn" class="builder-btn" style="background:var(--pink); color:#fff; border-color:var(--pink);">
+        ⚡ <span data-ru="Выполнить манипуляции" data-en="Run manipulations">Выполнить манипуляции</span>
+      </button>
+      <button id="jq-reset-all" class="builder-btn jq-reset-btn" style="margin-left:10px;">
+        ↺ <span data-ru="Сбросить всё" data-en="Reset all">Сбросить всё</span>
+      </button>
+      <span style="font-size:12px; color:var(--muted); margin-left:12px;" id="jq-task1-status"></span>
+    </div>
+
+    <div class="designlab-builder reveal" style="text-align:left; margin-top:20px;">
+      <div class="builder-head">
+        <h3 data-ru="🔐 Заявка на проект" data-en="🔐 Project Request">🔐 Заявка на проект</h3>
+        <span data-ru="СОБЫТИЯ И ФОРМЫ" data-en="EVENTS & FORMS">СОБЫТИЯ И ФОРМЫ</span>
+      </div>
+      <form id="jq-form" novalidate>
+        <div class="builder-row">
+          <label for="jq-name"><span data-ru="Имя" data-en="Name">Имя</span></label>
+          <input type="text" id="jq-name" placeholder="Введите ваше имя" style="padding:12px 16px; border-radius:12px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:15px; width:100%;">
+        </div>
+        <div class="builder-row">
+          <label for="jq-pass"><span data-ru="Пароль" data-en="Password">Пароль</span></label>
+          <input type="password" id="jq-pass" placeholder="••••••••" style="padding:12px 16px; border-radius:12px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:15px; width:100%;">
+        </div>
+        <button type="submit" class="builder-btn" style="background:var(--pink); color:#fff; border-color:var(--pink); margin-top:10px;">
+          🚀 <span data-ru="Отправить" data-en="Submit">Отправить</span>
+        </button>
+      </form>
+      <div id="jq-greeting" style="margin-top:18px; padding:14px 18px; border-radius:14px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); color:#10b981; font-weight:600; display:none;"></div>
+    </div>
+
+    <div class="reveal" style="margin-top:24px; text-align:center;">
+      <span style="font-size:12px; letter-spacing:1.5px; color:var(--muted);">
+        <span data-ru="Выполнено действий:" data-en="Actions done:">Выполнено действий:</span>
+        <b id="jq-counter" style="color:var(--pink); font-size:18px;">0</b>
+      </span>
+    </div>
+  </section>
+</div>
+
+<!-- BOOTSTRAP LAB -->
+<div class="page" id="page-bootstrap">
+  <section class="bootstrap-page">
+    <div class="heading reveal">
+      <p class="eyebrow" data-ru="BOOTSTRAP 5" data-en="BOOTSTRAP 5">BOOTSTRAP 5</p>
+      <h2><span data-ru="Адаптивная" data-en="Adaptive">Адаптивная</span> <span class="gradient" data-ru="сетка" data-en="grid">сетка</span></h2>
+      <p data-ru="Сверстано на сетке Bootstrap с использованием g-4 и классов order-*. Потяните окно, чтобы проверить все брейкпоинты." data-en="Built with Bootstrap grid using g-4 and order-* classes. Resize the window to test all breakpoints.">Сверстано на сетке Bootstrap с использованием g-4 и классов order-*. Потяните окно, чтобы проверить все брейкпоинты.</p>
+    </div>
+
+    <div class="bp-indicator">
+      <div class="bp-ind-sm">📱 Мобильный (sm и меньше): все блоки на 12 колонок, баннер — первый (order-1)</div>
+      <div class="bp-ind-md">💻 Планшет (md): Главная новость 12, посты в ряд, Баннер + Боковая 50/50</div>
+      <div class="bp-ind-xl">🖥️ Десктоп (xl и выше): Главная новость 8, Боковая 4, Баннер над боковой</div>
+    </div>
+
+    <div class="container-fluid px-0">
+      <div class="row g-4">
+
+        <div class="col-12 col-md-6 col-xl-4 order-1 order-md-3 order-xl-2">
+          <div class="bp-box bp-ad-banner" style="background-image:url('https://images.unsplash.com/photo-1558655146-9f40138edfeb?q=80&w=900&auto=format&fit=crop');">
+            <h4 data-ru="📢 Рекламный баннер" data-en="📢 Ad Banner">📢 Рекламный баннер</h4>
+            <p data-ru="На десктопе — над боковой панелью справа. На планшете — 6 колонок рядом с боковой. На мобильном — самый первый блок (order-1)." data-en="On desktop — above the sidebar on the right. On tablet — 6 columns next to the sidebar. On mobile — the very first block (order-1).">На десктопе — над боковой панелью справа. На планшете — 6 колонок рядом с боковой. На мобильном — самый первый блок (order-1).</p>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-12 col-xl-8 order-2 order-md-1 order-xl-1">
+          <div class="bp-box bp-main-news" style="background-image:url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1200&auto=format&fit=crop');">
+            <h3 data-ru="🔥 Главная новость" data-en="🔥 Main News">🔥 Главная новость</h3>
+            <p data-ru="Занимает 8 колонок на десктопе (xl) и все 12 колонок на планшете и мобильном. Внутри — вложенная сетка для списка постов." data-en="Takes 8 columns on desktop (xl) and all 12 columns on tablet and mobile. Inside — nested grid for the post list.">Занимает 8 колонок на десктопе (xl) и все 12 колонок на планшете и мобильном. Внутри — вложенная сетка для списка постов.</p>
+
+            <div class="bp-posts-wrapper">
+              <div class="bp-posts-title" data-ru="📰 Список постов" data-en="📰 Posts List">📰 Список постов</div>
+              <div class="row g-3">
+                <div class="col-12 col-sm-6 col-md-3">
+                  <div class="bp-post-item">
+                    <img src="https://images.unsplash.com/photo-1561070791-2526d30994b5?q=80&w=500&auto=format&fit=crop" alt="Post 1">
+                    <span>🎨</span><span data-ru="Пост 1" data-en="Post 1">Пост 1</span><small>UI-дизайн</small>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-3">
+                  <div class="bp-post-item">
+                    <img src="https://images.unsplash.com/photo-1626785774573-4b799315345d?q=80&w=500&auto=format&fit=crop" alt="Post 2">
+                    <span>✨</span><span data-ru="Пост 2" data-en="Post 2">Пост 2</span><small>Типографика</small>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-3">
+                  <div class="bp-post-item">
+                    <img src="https://images.unsplash.com/photo-1541701494587-cb58502866ab?q=80&w=500&auto=format&fit=crop" alt="Post 3">
+                    <span>💗</span><span data-ru="Пост 3" data-en="Post 3">Пост 3</span><small>Палитры</small>
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-3">
+                  <div class="bp-post-item">
+                    <img src="https://images.unsplash.com/photo-1557672172-298e090bd0f1?q=80&w=500&auto=format&fit=crop" alt="Post 4">
+                    <span>🌸</span><span data-ru="Пост 4" data-en="Post 4">Пост 4</span><small>Тренды 2026</small>
+                  </div>
+                </div>
+              </div>
+              <span class="bp-hint" data-ru="На десктопе и планшете: 4 поста в один ряд (col-md-3). На мобильном: по 2 в ряд (col-sm-6) или друг под другом." data-en="On desktop and tablet: 4 posts in one row (col-md-3). On mobile: 2 per row (col-sm-6) or stacked.">На десктопе и планшете: 4 поста в один ряд (col-md-3). На мобильном: по 2 в ряд (col-sm-6) или друг под другом.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-4 order-3 order-md-2 order-xl-3">
+          <div class="bp-box bp-sidebar">
+            <img class="bp-sidebar-photo" src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?q=80&w=800&auto=format&fit=crop" alt="Sidebar">
+            <h4 data-ru="📌 Боковая панель" data-en="📌 Sidebar">📌 Боковая панель</h4>
+            <p data-ru="На десктопе занимает 4 колонки справа, под рекламным баннером. На планшете — 6 колонок (50%) в одном ряду с баннером." data-en="On desktop takes 4 columns on the right, under the ad banner. On tablet — 6 columns (50%) in the same row as the banner.">На десктопе занимает 4 колонки справа, под рекламным баннером. На планшете — 6 колонок (50%) в одном ряду с баннером.</p>
+            <div class="bp-sidebar-item" data-ru="💗 Свежие проекты" data-en="💗 Fresh projects">💗 Свежие проекты</div>
+            <div class="bp-sidebar-item" data-ru="🎀 Подборка палитр" data-en="🎀 Palette picks">🎀 Подборка палитр</div>
+            <div class="bp-sidebar-item" data-ru="✨ Вдохновение дня" data-en="✨ Daily inspiration">✨ Вдохновение дня</div>
+            <div class="bp-sidebar-item" data-ru="🌙 Тёмная тема" data-en="🌙 Dark theme">🌙 Тёмная тема</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- CONTACT -->
+<div class="page" id="page-contact">
+  <section class="contact">
+    <div class="contact-card glass reveal">
+      <p class="eyebrow" data-ru="КОНТАКТЫ" data-en="CONTACTS">КОНТАКТЫ</p>
+      <h2><span data-ru="Давай" data-en="Let's">Давай</span> <span class="gradient" data-ru="поработаем" data-en="work">поработаем</span></h2>
+      <p data-ru="Есть идея, проект или просто хочешь поболтать? Пиши в Telegram — я всегда на связи." data-en="Have an idea, a project, or just want to chat? Write to me on Telegram — I'm always in touch.">Есть идея, проект или просто хочешь поболтать? Пиши в Telegram — я всегда на связи.</p>
+      <div class="buttons" style="justify-content:center">
+        <a href="https://t.me/olexsiis" target="_blank" rel="noopener" class="btn primary fx-contact-btn" data-ru="✈️ Написать в Telegram" data-en="✈️ Write on Telegram">✈️ Написать в Telegram</a>
+        <a href="mailto:hello@example.com" class="btn fx-contact-btn" data-ru="✉️ Email" data-en="✉️ Email">✉️ Email</a>
+      </div>
+      <div class="socials" style="justify-content:center; margin-top:30px">
+        <a href="https://t.me/olexsiis" target="_blank" rel="noopener">Telegram ↗</a>
+        <a href="#" target="_blank">Behance</a>
+        <a href="#" target="_blank">Dribbble</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <span data-ru="© 2026 Александра. Начинающий веб-дизайнер" data-en="© 2026 Alexandra. Junior web designer">© 2026 Александра. Начинающий веб-дизайнер</span>
+  <div class="socials" style="margin:0">
+    <a href="https://t.me/olexsiis" target="_blank" rel="noopener">Telegram ↗</a>
+    <a href="#" target="_blank">Behance</a>
+  </div>
+</footer>
+
+<a href="https://t.me/olexsiis" target="_blank" rel="noopener" class="tg-fab" aria-label="Telegram">
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+    <path d="M9.04 15.31l-.38 5.37c.55 0 .78-.24 1.06-.51l2.55-2.43 5.28 3.86c.97.53 1.66.25 1.91-.9L22.8 4.9c.31-1.43-.52-1.99-1.46-1.64L2.2 10.13c-1.4.54-1.38 1.31-.24 1.66l4.9 1.53L18.23 6.8c.53-.35 1.01-.16.62.19z"/>
+  </svg>
+</a>
+
+<button class="back-top" id="backTop" aria-label="Наверх">
+  <svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="23"></circle></svg>
+  ↑
+</button>
+
+<dialog id="projectDialog">
+  <button class="dialog-close" id="dialogClose">×</button>
+  <p class="eyebrow" data-ru="ПРОЕКТ" data-en="PROJECT">ПРОЕКТ</p>
+  <h2 id="dialogTitle"></h2>
+  <p id="dialogDesc"></p>
+</dialog>
+
+<script src="https://forminit.com/sdk/v1/forminit.js"></script>
+
+<!-- ==========================================
+     ГЛОБАЛЬНЫЕ СПЕЦЭФФЕКТЫ + ОСНОВНОЙ СКРИПТ
+     ========================================== -->
+<script>
+/* === ФАБРИКА ЧАСТИЦ === */
+const FX = {
+  colors: ['#ff5c9a', '#ffc0d3', '#ffffff', '#d92b6b'],
+  spawn(el, x, y, opts = {}) {
+    const size = opts.size || (Math.random() * 8 + 6);
+    el.className = 'fx-particle ' + (opts.cls || 'fx-spark');
+    el.textContent = opts.char || '';
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.fontSize = size + 'px';
+    el.style.background = opts.char ? 'transparent' : (opts.color || this.colors[Math.floor(Math.random() * this.colors.length)]);
+    el.style.color = opts.color || this.colors[Math.floor(Math.random() * this.colors.length)];
+    el.style.setProperty('--fx-dx', (opts.dx ?? (Math.random() * 120 - 60)) + 'px');
+    el.style.setProperty('--fx-dy', (opts.dy ?? (Math.random() * -120 - 40)) + 'px');
+    el.style.setProperty('--fx-rot', (Math.random() * 60 - 30) + 'deg');
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), opts.life || 1300);
+  },
+  burst(x, y, count = 8, opts = {}) {
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('span');
+      this.spawn(el, x, y, {
+        ...opts,
+        dx: (Math.random() * 200 - 100),
+        dy: (Math.random() * 200 - 100),
+        size: opts.size || (Math.random() * 6 + 4),
+        life: 900
+      });
+    }
+  },
+  hearts(x, y, count = 3) {
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('span');
+      this.spawn(el, x, y, {
+        char: '💗',
+        cls: 'fx-heart',
+        size: Math.random() * 10 + 10,
+        dx: Math.random() * 60 - 30,
+        dy: -80 - Math.random() * 40,
+        life: 1100
+      });
+    }
+  },
+  stars(x, y, count = 6) {
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('span');
+      this.spawn(el, x, y, {
+        char: ['✦', '✧', '💫', '⭐'][Math.floor(Math.random() * 4)],
+        cls: 'fx-star',
+        size: Math.random() * 10 + 8,
+        life: 900
+      });
+    }
+  },
+  confetti(x, y, count = 18) {
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('span');
+      this.spawn(el, x, y, {
+        char: ['🎀', '💗', '✨', '🌸', '💖'][Math.floor(Math.random() * 5)],
+        cls: 'fx-confetti',
+        size: Math.random() * 10 + 10,
+        dx: Math.random() * 200 - 100,
+        dy: -100 - Math.random() * 100,
+        life: 1400
+      });
+    }
+  }
+};
+
+/* === КЛИК ПО ЛЮБОМУ МЕСТУ — МАЛЕНЬКИЕ СЕРДЕЧКИ === */
+document.addEventListener('click', (e) => {
+  // Не спамим на кнопках/ссылках, где свои эффекты
+  if (e.target.closest('button, a, input, textarea, .palette-dot, .filter')) return;
+  FX.hearts(e.clientX, e.clientY, 2);
+});
+
+/* === СЕРДЕЧКИ НА ФОНЕ === */
+(function createHearts() {
+  const container = document.getElementById('heartsBg');
+  if (!container) return;
+  for (let i = 0; i < 15; i++) {
+    const heart = document.createElement('div');
+    heart.classList.add('heart');
+    heart.style.left = Math.random() * 100 + 'vw';
+    heart.style.transform = `scale(${Math.random() * 0.8 + 0.4})`;
+    heart.style.animationDuration = (Math.random() * 8 + 8) + 's';
+    heart.style.animationDelay = Math.random() * 10 + 's';
+    container.appendChild(heart);
+  }
+})();
+
+/* === ЯЗЫК === */
+let currentLang = localStorage.getItem('lang') || 'ru';
+const langBtn = document.getElementById('langBtn');
+function applyLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('lang', lang);
+  if (langBtn) langBtn.textContent = lang === 'ru' ? 'EN' : 'RU';
+  document.querySelectorAll('[data-ru]').forEach(el => {
+    const val = el.getAttribute('data-' + lang);
+    if (val !== null) el.textContent = val;
+  });
+  document.querySelectorAll('[data-ru-placeholder]').forEach(el => {
+    const val = el.getAttribute('data-' + lang + '-placeholder');
+    if (val !== null) el.placeholder = val;
+  });
+}
+if (langBtn) {
+  langBtn.addEventListener('click', () => applyLang(currentLang === 'ru' ? 'en' : 'ru'));
+  applyLang(currentLang);
+}
+
+/* === ТЕМА === */
+const themeBtn = document.getElementById('themeBtn');
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme === 'light') {
+  document.body.classList.add('light');
+  if (themeBtn) themeBtn.textContent = '☀️';
+} else {
+  if (themeBtn) themeBtn.textContent = '🌙';
+}
+if (themeBtn) {
+  themeBtn.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    const isLight = document.body.classList.contains('light');
+    themeBtn.textContent = isLight ? '☀️' : '🌙';
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    // При переключении темы — звездопад
+    const rect = themeBtn.getBoundingClientRect();
+    FX.stars(rect.left + rect.width/2, rect.top + rect.height/2, 8);
+  });
+}
+
+/* === МОБИЛЬНОЕ МЕНЮ === */
+const menuBtn = document.getElementById('menuBtn');
+const nav = document.getElementById('nav');
+if (menuBtn && nav) {
+  menuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    nav.classList.toggle('open');
+    menuBtn.classList.toggle('open');
+  });
+  document.addEventListener('click', (e) => {
+    if (nav.classList.contains('open') && !nav.contains(e.target) && !menuBtn.contains(e.target)) {
+      nav.classList.remove('open');
+      menuBtn.classList.remove('open');
+    }
+  });
+}
+
+/* === НАВИГАЦИЯ + ВОЛНА ПРИ ПЕРЕХОДЕ === */
+const pages = document.querySelectorAll('.page');
+const navLinks = document.querySelectorAll('nav a');
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+function pageFx(name) {
+  // Разные эффекты при входе на страницу
+  const map = {
+    home: () => { for (let i = 0; i < 5; i++) setTimeout(() => FX.hearts(window.innerWidth * Math.random(), window.innerHeight * 0.3, 1), i * 120); },
+    projects: () => { for (let i = 0; i < 8; i++) setTimeout(() => FX.stars(window.innerWidth * Math.random(), window.innerHeight * 0.25, 1), i * 90); },
+    services: () => { for (let i = 0; i < 6; i++) setTimeout(() => FX.hearts(window.innerWidth * Math.random(), window.innerHeight * 0.3, 1), i * 110); },
+    about: () => { for (let i = 0; i < 6; i++) setTimeout(() => FX.stars(window.innerWidth * Math.random(), window.innerHeight * 0.3, 1), i * 100); },
+    reviews: () => { for (let i = 0; i < 5; i++) setTimeout(() => FX.hearts(window.innerWidth * Math.random(), window.innerHeight * 0.3, 1), i * 120); },
+    game: () => { for (let i = 0; i < 10; i++) setTimeout(() => FX.stars(window.innerWidth * Math.random(), window.innerHeight * 0.3, 1), i * 80); },
+    pixel: () => { for (let i = 0; i < 10; i++) setTimeout(() => FX.stars(window.innerWidth * Math.random(), window.innerHeight * 0.3, 1), i * 80); },
+    jquery: () => { for (let i = 0; i < 8; i++) setTimeout(() => FX.confetti(window.innerWidth * Math.random(), window.innerHeight * 0.25, 1), i * 100); },
+    bootstrap: () => { for (let i = 0; i < 8; i++) setTimeout(() => FX.stars(window.innerWidth * Math.random(), window.innerHeight * 0.25, 1), i * 90); },
+    contact: () => { for (let i = 0; i < 6; i++) setTimeout(() => FX.hearts(window.innerWidth * Math.random(), window.innerHeight * 0.3, 1), i * 110); }
+  };
+  if (map[name]) map[name]();
+}
+
+function goTo(name) {
+  pages.forEach(p => p.classList.toggle('active', p.id === 'page-' + name));
+  navLinks.forEach(a => a.classList.toggle('active', a.dataset.page === name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (nav) nav.classList.remove('open');
+  if (menuBtn) menuBtn.classList.remove('open');
+  pageFx(name);
+  setTimeout(() => {
+    document.querySelectorAll('.reveal:not(.visible)').forEach(el => io.observe(el));
+  }, 100);
+}
+document.querySelectorAll('[data-page]').forEach(el => {
+  el.addEventListener('click', e => {
+    if (el.tagName === 'A' || el.tagName === 'BUTTON') {
+      if (el.tagName === 'A') e.preventDefault();
+      goTo(el.dataset.page);
+    }
+  });
+});
+
+/* === ПОДЕЛИТЬСЯ === */
+const shareBtn = document.getElementById('shareBtn');
+if (shareBtn) {
+  shareBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      const toast = document.createElement('div');
+      toast.textContent = currentLang === 'ru' ? 'Ссылка скопирована!' : 'Link copied!';
+      toast.style.cssText = `position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--pink);color:#fff;padding:14px 28px;border-radius:40px;font-weight:600;font-family:'Montserrat',sans-serif;z-index:10000;box-shadow:0 10px 30px rgba(255,92,154,0.5);`;
+      document.body.appendChild(toast);
+      const rect = shareBtn.getBoundingClientRect();
+      FX.stars(rect.left + rect.width/2, rect.top + rect.height/2, 10);
+      setTimeout(() => toast.remove(), 3000);
+    } catch (err) { alert('Не удалось скопировать ссылку'); }
+  });
+}
+
+/* === СКРОЛЛ, ПРОГРЕСС, КНОПКА НАВЕРХ === */
+const progress = document.getElementById('progress');
+const backTop = document.getElementById('backTop');
+const backTopCircle = backTop ? backTop.querySelector('circle') : null;
+const header = document.getElementById('header');
+let lastScrollY = window.scrollY;
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const scrollTop = h.scrollTop;
+  const scrollHeight = h.scrollHeight - h.clientHeight;
+  const p = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+  if (progress) progress.style.width = p + '%';
+  if (backTopCircle && backTop) {
+    const circumference = 2 * Math.PI * 23;
+    const offset = circumference - (p / 100) * circumference;
+    backTopCircle.style.strokeDasharray = `${circumference}`;
+    backTopCircle.style.strokeDashoffset = offset;
+    backTop.classList.toggle('show', scrollTop > 500);
+  }
+  if (header) {
+    if (scrollTop > lastScrollY && scrollTop > 200) header.classList.add('hide');
+    else header.classList.remove('hide');
+  }
+  lastScrollY = scrollTop;
+});
+if (backTop) backTop.addEventListener('click', () => {
+  const rect = backTop.getBoundingClientRect();
+  FX.hearts(rect.left + rect.width/2, rect.top, 4);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+/* === REVEAL === */
+function observeReveals() {
+  document.querySelectorAll('.reveal:not(.visible)').forEach(el => io.observe(el));
+}
+observeReveals();
+
+/* === ФИЛЬТРЫ ПРОЕКТОВ + ИСКРЫ === */
+const filters = document.querySelectorAll('.filter');
+const projectItems = document.querySelectorAll('.project');
+filters.forEach(f => {
+  f.addEventListener('click', (e) => {
+    filters.forEach(x => x.classList.remove('active'));
+    f.classList.add('active');
+    const t = f.dataset.filter;
+    projectItems.forEach(p => p.classList.toggle('hidden', t !== 'all' && p.dataset.type !== t));
+    const rect = f.getBoundingClientRect();
+    FX.stars(rect.left + rect.width/2, rect.top + rect.height/2, 8);
+  });
+});
+
+/* === МОДАЛКА ПРОЕКТОВ + КОНФЕТТИ === */
+const dialog = document.getElementById('projectDialog');
+document.querySelectorAll('.details').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const titleEl = document.getElementById('dialogTitle');
+    const descEl = document.getElementById('dialogDesc');
+    if (titleEl) titleEl.textContent = btn.dataset.title;
+    if (descEl) {
+      const desc = currentLang === 'ru' ? btn.dataset.descRu : btn.dataset.descEn;
+      descEl.textContent = desc || btn.dataset.descRu || '';
+    }
+    if (dialog) {
+      dialog.showModal();
+      const rect = dialog.getBoundingClientRect();
+      FX.stars(rect.left + rect.width/2, rect.top + 40, 10);
+    }
+  });
+});
+const dialogClose = document.getElementById('dialogClose');
+if (dialogClose) dialogClose.addEventListener('click', () => dialog.close());
+if (dialog) dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+
+/* === HOVER-ЭФФЕКТЫ НА КАРТОЧКАХ ПРОЕКТОВ === */
+projectItems.forEach(card => {
+  let lastSpark = 0;
+  card.addEventListener('mousemove', e => {
+    const now = performance.now();
+    if (now - lastSpark < 180) return;
+    lastSpark = now;
+    FX.spawn(document.createElement('span'), e.clientX, e.clientY, {
+      size: Math.random() * 6 + 3,
+      dx: Math.random() * 80 - 40,
+      dy: -60 - Math.random() * 60,
+      life: 900
+    });
+  });
+});
+
+/* === HOVER НА КАРТОЧКАХ УСЛУГ — МИНИ-ИКОНКИ === */
+document.querySelectorAll('.service-card').forEach(card => {
+  let lastSpark = 0;
+  card.addEventListener('mousemove', e => {
+    const now = performance.now();
+    if (now - lastSpark < 220) return;
+    lastSpark = now;
+    const icons = ['🎀', '💻', '✨', '💗'];
+    FX.spawn(document.createElement('span'), e.clientX, e.clientY, {
+      char: icons[Math.floor(Math.random() * icons.length)],
+      cls: 'fx-confetti',
+      size: Math.random() * 8 + 12,
+      dx: Math.random() * 80 - 40,
+      dy: -80 - Math.random() * 60,
+      life: 1200
+    });
+  });
+});
+
+/* === HOVER НА ОТЗЫВАХ — ЗВЁЗДОЧКИ === */
+document.querySelectorAll('.review-card').forEach(card => {
+  let lastSpark = 0;
+  card.addEventListener('mousemove', e => {
+    const now = performance.now();
+    if (now - lastSpark < 220) return;
+    lastSpark = now;
+    FX.spawn(document.createElement('span'), e.clientX, e.clientY, {
+      char: '✦',
+      cls: 'fx-star',
+      size: Math.random() * 10 + 10,
+      dx: Math.random() * 60 - 30,
+      dy: -80 - Math.random() * 40,
+      life: 900
+    });
+  });
+});
+
+/* === HOVER НА ФОТОГАЛЕРЕЕ / ОБО МНЕ === */
+document.querySelectorAll('.photo-tile, .about-photo').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    const r = el.getBoundingClientRect();
+    FX.hearts(r.left + r.width / 2, r.top + r.height / 2, 4);
+  });
+});
+
+/* === HOVER НА КОНТАКТНЫХ КНОПКАХ === */
+document.querySelectorAll('.fx-contact-btn').forEach(btn => {
+  btn.addEventListener('mouseenter', () => {
+    const r = btn.getBoundingClientRect();
+    FX.hearts(r.left + r.width / 2, r.top + r.height / 2, 6);
+  });
+});
+
+/* === СПЕЦЭФФЕКТЫ ПРИ КЛИКЕ НА КУБ === */
+const cubeStage = document.getElementById('cubeStage');
+if (cubeStage) {
+  let lastSpark = 0;
+  cubeStage.addEventListener('pointerdown', e => {
+    const r = cubeStage.getBoundingClientRect();
+    FX.stars(r.left + r.width / 2, r.top + r.height / 2, 10);
+  });
+  cubeStage.addEventListener('pointermove', e => {
+    const now = performance.now();
+    if (now - lastSpark < 200) return;
+    lastSpark = now;
+    FX.spawn(document.createElement('span'), e.clientX, e.clientY, {
+      char: '✦',
+      cls: 'fx-star',
+      size: Math.random() * 10 + 8,
+      dx: Math.random() * 60 - 30,
+      dy: -50 - Math.random() * 50,
+      life: 800
+    });
+  });
+}
+
+/* === ИСКРЫ НА ДЕСКТОПЕ (курсор) === */
+if (!('ontouchstart' in window)) {
+  (function sparks() {
+    let last = 0;
+    const colors = ['#ff5c9a', '#ffc0d3', '#ffffff', '#e63b76'];
+    document.addEventListener('pointermove', e => {
+      const now = performance.now();
+      if (now - last < 32) return;
+      last = now;
+      // На странице Куб — звёзды, на остальных — точки
+      const onCube = document.getElementById('page-pixel').classList.contains('active');
+      for (let i = 0; i < 2; i++) {
+        if (onCube) {
+          FX.spawn(document.createElement('span'), e.clientX, e.clientY, {
+            char: '✦',
+            cls: 'fx-star',
+            size: Math.random() * 10 + 8,
+            life: 800
+          });
+        } else {
+          FX.spawn(document.createElement('span'), e.clientX, e.clientY, {
+            size: Math.random() * 6 + 2,
+            dx: (Math.random() * 60 - 30),
+            dy: (Math.random() * 60 - 30),
+            life: 900
+          });
+        }
+      }
+    });
+  })();
+}
+</script>
+
+<!-- DESIGN LAB + CUBE -->
+<script>
+(function initDesignLab() {
+  const preview = document.getElementById('bPreview');
+  if (!preview) return;
+  const radius = document.getElementById('bRadius');
+  const size = document.getElementById('bSize');
+  const shadow = document.getElementById('bShadow');
+  const radiusVal = document.getElementById('bRadiusVal');
+  const sizeVal = document.getElementById('bSizeVal');
+  const shadowVal = document.getElementById('bShadowVal');
+  const palette = document.getElementById('bPalette');
+  let color = '#ff5c9a';
+
+  function apply() {
+    if (!radius || !size || !shadow) return;
+    const r = radius.value, s = size.value, sh = shadow.value;
+    if (radiusVal) radiusVal.textContent = r + 'px';
+    if (sizeVal) sizeVal.textContent = s + 'px';
+    if (shadowVal) shadowVal.textContent = sh + 'px';
+    preview.style.setProperty('--bp-radius', r + 'px');
+    preview.style.setProperty('--bp-size', s + 'px');
+    preview.style.setProperty('--bp-color', color);
+    preview.style.setProperty('--bp-shadow', `0 ${sh}px ${sh * 2}px ${color}66`);
+    const pill = preview.querySelector('.bp-pill');
+    if (pill) pill.style.borderRadius = r + 'px';
+    const h4 = preview.querySelector('h4');
+    if (h4) h4.style.fontSize = s + 'px';
+    localStorage.setItem('dl_state', JSON.stringify({ r, s, sh, color }));
+  }
+
+  if (radius) radius.addEventListener('input', () => {
+    apply();
+    // Искры от ползунка
+    const r = radius.getBoundingClientRect();
+    FX.burst(r.left + r.width * (radius.value / 60), r.top + r.height / 2, 3);
+  });
+  if (size) size.addEventListener('input', () => {
+    apply();
+    const r = size.getBoundingClientRect();
+    FX.burst(r.left + r.width * ((size.value - 18) / 30), r.top + r.height / 2, 3);
+  });
+  if (shadow) shadow.addEventListener('input', () => {
+    apply();
+    const r = shadow.getBoundingClientRect();
+    FX.burst(r.left + r.width * (shadow.value / 60), r.top + r.height / 2, 3);
+  });
+  if (palette) {
+    palette.querySelectorAll('.palette-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        palette.querySelectorAll('.palette-dot').forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+        color = dot.dataset.color;
+        apply();
+        const r = dot.getBoundingClientRect();
+        FX.stars(r.left + r.width/2, r.top + r.height/2, 6);
+      });
+    });
+  }
+  const randomBtn = document.getElementById('bRandom');
+  if (randomBtn) randomBtn.addEventListener('click', () => {
+    if (!radius || !size || !shadow) return;
+    radius.value = Math.floor(Math.random() * 60);
+    size.value = Math.floor(Math.random() * 30) + 18;
+    shadow.value = Math.floor(Math.random() * 60);
+    const dots = palette ? palette.querySelectorAll('.palette-dot') : [];
+    if (dots.length) {
+      const d = dots[Math.floor(Math.random() * dots.length)];
+      dots.forEach(x => x.classList.remove('active'));
+      d.classList.add('active');
+      color = d.dataset.color;
+    }
+    apply();
+    const r = randomBtn.getBoundingClientRect();
+    FX.confetti(r.left + r.width/2, r.top + r.height/2, 10);
+  });
+  const resetBtn = document.getElementById('bReset');
+  if (resetBtn) resetBtn.addEventListener('click', () => {
+    if (!radius || !size || !shadow) return;
+    radius.value = 24; size.value = 32; shadow.value = 25; color = '#ff5c9a';
+    const dots = palette ? palette.querySelectorAll('.palette-dot') : [];
+    dots.forEach((d, i) => d.classList.toggle('active', i === 0));
+    apply();
+    const r = resetBtn.getBoundingClientRect();
+    FX.stars(r.left + r.width/2, r.top + r.height/2, 8);
+  });
+  const copyBtn = document.getElementById('bCopy');
+  if (copyBtn) copyBtn.addEventListener('click', async () => {
+    const r = radius ? radius.value : 24;
+    const s = size ? size.value : 32;
+    const sh = shadow ? shadow.value : 25;
+    const css = `border-radius: ${r}px;\nfont-size: ${s}px;\nbox-shadow: 0 ${sh}px ${sh * 2}px ${color}66;`;
+    try {
+      await navigator.clipboard.writeText(css);
+      const old = copyBtn.innerHTML;
+      copyBtn.innerHTML = '✅ Скопировано!';
+      const rect = copyBtn.getBoundingClientRect();
+      FX.confetti(rect.left + rect.width/2, rect.top + rect.height/2, 12);
+      setTimeout(() => copyBtn.innerHTML = old, 1500);
+    } catch (e) { alert(css); }
+  });
+  try {
+    const saved = JSON.parse(localStorage.getItem('dl_state') || 'null');
+    if (saved) {
+      if (radius) radius.value = saved.r;
+      if (size) size.value = saved.s;
+      if (shadow) shadow.value = saved.sh;
+      color = saved.color || '#ff5c9a';
+      if (palette) {
+        palette.querySelectorAll('.palette-dot').forEach(d => {
+          d.classList.toggle('active', d.dataset.color === color);
+        });
+      }
+    }
+  } catch (e) {}
+  apply();
+})();
+
+(function initCube() {
+  const cube = document.getElementById('cube');
+  const stage = document.getElementById('cubeStage');
+  if (!cube || !stage) return;
+
+  let rotX = -20, rotY = 30;
+  let dragging = false, lastX = 0, lastY = 0;
+  let velX = 0, velY = 0;
+
+  function render() {
+    cube.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+  }
+  function down(e) {
+    dragging = true;
+    const p = e.touches ? e.touches[0] : e;
+    lastX = p.clientX; lastY = p.clientY;
+    velX = 0; velY = 0;
+  }
+  function move(e) {
+    if (!dragging) return;
+    const p = e.touches ? e.touches[0] : e;
+    const dx = p.clientX - lastX;
+    const dy = p.clientY - lastY;
+    lastX = p.clientX; lastY = p.clientY;
+    rotY += dx * 0.5;
+    rotX -= dy * 0.5;
+    velY = dx * 0.5;
+    velX = -dy * 0.5;
+    render();
+    if (e.cancelable) e.preventDefault();
+  }
+  function up() { dragging = false; }
+
+  stage.addEventListener('mousedown', down);
+  stage.addEventListener('touchstart', down, { passive: true });
+  window.addEventListener('mousemove', move);
+  window.addEventListener('touchmove', move, { passive: false });
+  window.addEventListener('mouseup', up);
+  window.addEventListener('touchend', up);
+
+  function inertia() {
+    if (!dragging) {
+      if (Math.abs(velX) > 0.05 || Math.abs(velY) > 0.05) {
+        rotX += velX; rotY += velY;
+        velX *= 0.95; velY *= 0.95;
+        render();
+      }
+    }
+    requestAnimationFrame(inertia);
+  }
+  inertia();
+
+  const spinBtn = document.getElementById('cubeSpin');
+  const resetBtn = document.getElementById('cubeReset');
+  if (spinBtn) spinBtn.addEventListener('click', () => {
+    let start = performance.now();
+    const startX = rotX, startY = rotY;
+    function anim(now) {
+      const t = Math.min((now - start) / 900, 1);
+      const ease = 1 - Math.pow(1 - t, 3);
+      rotX = startX + 360 * ease;
+      rotY = startY + 360 * ease;
+      render();
+      if (t < 1) requestAnimationFrame(anim);
+    }
+    requestAnimationFrame(anim);
+    const r = spinBtn.getBoundingClientRect();
+    FX.stars(r.left + r.width/2, r.top + r.height/2, 12);
+  });
+  if (resetBtn) resetBtn.addEventListener('click', () => {
+    rotX = -20; rotY = 30; velX = 0; velY = 0;
+    render();
+    const r = resetBtn.getBoundingClientRect();
+    FX.hearts(r.left + r.width/2, r.top + r.height/2, 5);
+  });
+
+  window.addEventListener('keydown', e => {
+    if (document.getElementById('page-pixel').classList.contains('active')) {
+      if (e.key === 'ArrowLeft') { rotY -= 10; render(); }
+      if (e.key === 'ArrowRight') { rotY += 10; render(); }
+      if (e.key === 'ArrowUp') { rotX -= 10; render(); }
+      if (e.key === 'ArrowDown') { rotX += 10; render(); }
+    }
+  });
+
+  render();
+})();
+</script>
+
+<!-- JQUERY LAB -->
+<script>
+$(document).ready(function() {
+    let actionCount = 0;
+    let task1Done = false;
+
+    function updateCounter() {
+        actionCount++;
+        $('#jq-counter').text(actionCount)
+            .animate({ fontSize: '22px' }, 150)
+            .animate({ fontSize: '18px' }, 150);
+    }
+
+    const savedName = localStorage.getItem('jq_name');
+    if (savedName) {
+        $('#jq-name').val(savedName);
+    }
+
+    $('#jq-task1-btn').on('click', function() {
+        document.title = "✨ jQuery Lab — Выполнено!";
+        $('#page-jquery .heading h2').html('Магия <span class="gradient">jQuery</span> ✨');
+
+        $('#jq-todo-list li:nth-child(odd)').animate({ backgroundColor: '#ffffff', color: '#2b121c' }, 400);
+        $('#jq-todo-list li:nth-child(even)').animate({ backgroundColor: '#cbd5e1', color: '#2b121c' }, 400);
+
+        if (!task1Done) {
+            const $new = $('<li style="padding:12px 16px; background:#cbd5e1; color:#2b121c; display:none;">💡 Изучить jQuery</li>');
+            $('#jq-todo-list').append($new);
+            $new.fadeIn(500);
+
+            $('#jq-todo-list li:nth-child(odd)').css('background-color', '#ffffff');
+            $('#jq-todo-list li:nth-child(even)').css('background-color', '#cbd5e1');
+
+            task1Done = true;
+            $('#jq-task1-status').text('✅ Готово!');
+            $(this).prop('disabled', true).css('opacity', 0.6);
+        }
+        const rect = this.getBoundingClientRect();
+        FX.stars(rect.left + rect.width/2, rect.top + rect.height/2, 8);
+        updateCounter();
+    });
+
+    $('#jq-reset-all').on('click', function() {
+        $('#jq-todo-list li').slice(4).remove();
+        $('#jq-todo-list li').each(function(i) {
+            $(this).css({ 'background-color': '#ffffff', 'color': '#2b121c' });
+        });
+        task1Done = false;
+        $('#jq-task1-btn').prop('disabled', false).css('opacity', 1);
+        $('#jq-task1-status').text('');
+        document.title = "Alexandra | Web Designer";
+        $('#page-jquery .heading h2').html('Магия <span class="gradient">jQuery</span>');
+        $('#jq-name').val('').removeClass('error-border');
+        $('#jq-pass').val('');
+        $('#jq-greeting').hide().text('');
+        actionCount = 0;
+        $('#jq-counter').text(0);
+        const rect = this.getBoundingClientRect();
+        FX.hearts(rect.left + rect.width/2, rect.top + rect.height/2, 4);
+    });
+
+    $('#jq-name').on('blur', function() {
+        if ($(this).val().trim() === '') {
+            $(this).addClass('error-border')
+                   .animate({ marginLeft: '-6px' }, 60)
+                   .animate({ marginLeft: '6px' }, 60)
+                   .animate({ marginLeft: '0px' }, 60);
+        } else {
+            $(this).removeClass('error-border');
+        }
+    });
+
+    $('#jq-name').on('input', function() {
+        $(this).removeClass('error-border');
+    });
+
+    $('#jq-form').on('submit', function(e) {
+        e.preventDefault();
+        const name = $('#jq-name').val().trim();
+        const $greet = $('#jq-greeting');
+
+        if (name === '') {
+            $('#jq-name').trigger('blur');
+            $greet.stop(true, true).hide().css('color', '#ef4444')
+                  .text('⚠️ Пожалуйста, введите имя!').fadeIn(300);
+        } else {
+            localStorage.setItem('jq_name', name);
+            $greet.stop(true, true).hide().css('color', '#10b981').text('').fadeIn(300);
+            const text = `Привет, ${name}! 🎉 Заявка принята.`;
+            let i = 0;
+            const timer = setInterval(() => {
+                $greet.text(text.substring(0, i + 1));
+                i++;
+                if (i >= text.length) clearInterval(timer);
+            }, 40);
+            updateCounter();
+            FX.confetti(window.innerWidth / 2, window.innerHeight / 2, 20);
+        }
+    });
+
+    $('a[data-page="jquery"]').on('click', function() {
+        $('#jq-greeting').hide();
+        $('#jq-name').removeClass('error-border');
+    });
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
